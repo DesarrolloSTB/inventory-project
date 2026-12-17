@@ -1,42 +1,46 @@
 # Matriz de cumplimiento
 
 Cada requisito del enunciado, su implementación y dónde se evidencia. Las rutas usan la
-estructura real: una app Next.js en la raíz con `src/`.
+estructura real: un monorepo Turborepo con `apps/*` y `packages/*` (ADR-0012).
+
+- `apps/web`: monolito modular Next.js 16 (`src/modules/{auth,products,categories,suppliers,movements,dashboard,ai}`; cada módulo expone solo su `index.ts`).
+- `apps/realtime`, `apps/grpc`, `apps/soap`: servicios independientes.
+- `packages/db`, `packages/schemas`, `packages/ui`, `packages/typescript-config`, `packages/eslint-config`: código y configuración compartidos.
 
 ## Requisitos funcionales
 
 | Requisito | Implementación | Ubicación | Evidencia |
 |---|---|---|---|
-| RF-01 Login/logout | Auth.js Credentials, sesión httpOnly | `src/lib/auth.ts`, `src/app/login` | E2E login/logout |
-| RF-02 Roles | `ADMIN` y `OPERATOR`; `requireRole()` en servidor | `src/lib/authz.ts`, handlers | E2E 403 |
-| RF-03 CRUD + movimientos | Category, Supplier, Product y Movement | `src/features/*`, `src/app/api/*` | CRUD en UI y API |
-| RF-04 Validación | Zod + RHF / Formik, errores por campo y toast | `src/lib/schemas`, formularios | Tests de validación |
-| RF-05 Búsqueda/filtros | `q`, categoría, stock bajo y paginación | `src/app/api/products/route.ts`, `/products` | Demo con 3 páginas |
-| RF-06 Dashboard | Totales, valor, stock bajo, 7 días | `src/app/dashboard/page.tsx` | Captura SSR |
-| RF-07 API + realtime | REST, GraphQL, webhook, gRPC, SOAP, WS | `src/app/api/*`, `services/*` | Eventos en vivo |
-| RF-08 Responsive | Tailwind mobile-first | `src/components`, `src/app` | Capturas 360/768/1440 |
-| RF-09 Persistencia | PostgreSQL + Prisma, migración y seed | `prisma/` | `prisma studio` |
-| RF-10 Errores | Error boundaries, estados de Query, errores uniformes | `src/lib/api-error.ts`, `error.tsx` | Test de error sin stack |
+| RF-01 Login/logout | Auth.js Credentials, sesión httpOnly | `apps/web/src/auth.ts`, `apps/web/src/app/login` | E2E login/logout |
+| RF-02 Roles | `ADMIN` y `OPERATOR`; `requireRole()` en servidor | `apps/web/src/lib/authz.ts`, `apps/web/src/app/api/**` | E2E 403 |
+| RF-03 CRUD + movimientos | Category, Supplier, Product y Movement | `apps/web/src/modules/*`, `apps/web/src/app/api/*` | CRUD en UI y API |
+| RF-04 Validación | Zod + RHF / Formik, errores por campo y toast | `packages/schemas`, `apps/web/src/modules/*/ui` | Tests de validación |
+| RF-05 Búsqueda/filtros | `q`, categoría, stock bajo y paginación | `apps/web/src/app/api/products/route.ts`, `/products` | Demo con 3 páginas |
+| RF-06 Dashboard | Totales, valor, stock bajo, 7 días | `apps/web/src/app/dashboard/page.tsx` | Captura SSR |
+| RF-07 API + realtime | REST, GraphQL, webhook, gRPC, SOAP, WS | `apps/web/src/app/api/*`, `apps/realtime`, `apps/grpc`, `apps/soap` | Eventos en vivo |
+| RF-08 Responsive | Tailwind mobile-first | `packages/ui`, `apps/web/src/app` | Capturas 360/768/1440 |
+| RF-09 Persistencia | PostgreSQL + Prisma, migración y seed | `packages/db` | `prisma studio` |
+| RF-10 Errores | Error boundaries, estados de Query, errores uniformes | `apps/web/src/lib/errors.ts`, `apps/web/src/app/error.tsx` | Test de error sin stack |
 
 ## Unidad 1 — Ecosistema React
 
 | Tecnología | Dónde |
 |---|---|
-| TanStack Query | `/products`: queries de productos/categorías y mutations con invalidación |
-| Tailwind CSS | Estilos globales y componentes |
-| Zustand | Filtros de productos y preferencia de tema (`src/stores`) |
-| React Hook Form | Formularios de Producto y Movimiento |
-| Formik | Formulario de Proveedor + `docs/design/forms-comparison.md` |
-| Chakra UI | Demo aislada en `/lab/chakra` |
-| Material UI | Demo aislada en `/lab/mui` (proveedores, tema propio) |
+| TanStack Query | `/products`: queries de productos/categorías y mutations con invalidación (`apps/web/src/modules/products/ui`) |
+| Tailwind CSS | Estilos globales, tokens y componentes (`packages/ui`) |
+| Zustand | Filtros de productos y preferencia de tema (`apps/web/src/stores`) |
+| React Hook Form | Formularios de Producto y Movimiento (`apps/web/src/modules/*/ui`) |
+| Formik | Formulario de Proveedor + `docs/design/forms-comparison.md` (`apps/web/src/modules/suppliers/ui`) |
+| Chakra UI | Demo aislada en `/lab/chakra` (`apps/web/src/app/lab/chakra`) |
+| Material UI | Demo aislada en `/lab/mui` (`apps/web/src/app/lab/mui`, proveedores, tema propio) |
 
 ## Unidad 2 — Rendering
 
 | Ruta | Estrategia | Evidencia |
 |---|---|---|
-| `/dashboard` | SSR | Hora distinta en cada request |
+| `/dashboard` | SSR | `connection()` / `cookies()` en `<Suspense>`, hora distinta en cada request |
 | `/about` | SSG | Hora fija del build |
-| `/catalog` | ISR | `revalidate = 60` + tag `products` |
+| `/catalog` | ISR | `"use cache"`, `cacheLife({ revalidate: 60 })` + `cacheTag("products")` (`revalidateTag("products", "max")`) |
 | `/products` | CSR | Fetch en el navegador |
 | `/catalog-static` | Jamstack | HTML prebuild + API pública |
 
@@ -65,4 +69,4 @@ microinteracciones, accesibilidad AA e interfaz por IA en `/products`
 ## Fuera de alcance
 
 Almacenes, transferencias, auditoría persistida, notificaciones guardadas, exportaciones, KPIs
-avanzados, tercer rol, monorepo, PWA y automatizaciones de CI (Dependabot, gitleaks, husky).
+avanzados, tercer rol, PWA y automatizaciones de CI (Dependabot, gitleaks, husky).

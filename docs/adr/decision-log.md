@@ -2,7 +2,7 @@
 
 | ADR | Decision | Jira | Status |
 | --- | --- | --- | --- |
-| [ADR-0001](#adr-0001--una-app-nextjs--módulos-independientes-en-services-ip-18) | One Next.js app with independent modules in `services/` | IP-18 | Proposed |
+| [ADR-0001](#adr-0001--una-app-nextjs--módulos-independientes-en-services-ip-18) | One Next.js app with independent modules in `services/` | IP-18 | Superseded by ADR-0012 |
 | [ADR-0002](#adr-0002--nextjs-app-router--typescript-estricto-ip-19) | Next.js App Router with strict TypeScript | IP-19 | Proposed |
 | [ADR-0003](./ADR-0003-postgresql-prisma.md) | PostgreSQL and Prisma | IP-20 | Proposed |
 | [ADR-0004](./ADR-0004-authentication-and-roles.md) | Authentication and roles | IP-21 | Proposed |
@@ -13,13 +13,15 @@
 | [ADR-0009](#adr-0009--tailwind--shadcnui-chakra-y-mui-en-lab-ip-26) | Tailwind + shadcn/ui; Chakra and MUI in `/lab` | IP-26 | Proposed |
 | [ADR-0010](#adr-0010--pruebas-con-vitest-y-playwright-ci-en-github-actions-ip-27) | Tests with Vitest and Playwright; CI in GitHub Actions | IP-27 | Proposed |
 | [ADR-0011](#adr-0011--despliegue-vercel--neon-con-respaldo-en-docker-compose-ip-28) | Vercel + Neon deployment with Docker Compose fallback | IP-28 | Proposed |
+| [ADR-0012](./ADR-0012-modular-monolith-turborepo.md) | Modular monolith managed with Turborepo (supersedes ADR-0001) | IP-56 | Accepted |
 
 Acceptance is recorded after the Sprint 1 retrospective.
-Alcance de referencia: `docs/planning/implementation-plan.md`.
+Alcance de referencia: `docs/requirements/requirements.md`.
 
 ---
 
 ## ADR-0001 — Una app Next.js + módulos independientes en `services/` (IP-18)
+- **Estado**: Superseded por [ADR-0012](./ADR-0012-modular-monolith-turborepo.md) (IP-56).
 - **Contexto**: es un mini proyecto de 3 personas. WebSocket necesita un proceso persistente que los
   Route Handlers de Next.js no ofrecen, y el enunciado permite gRPC y SOAP como módulos ejecutables independientes.
 - **Decisión**: una sola app Next.js en la raíz (`src/`) con un único `package.json`. Tres módulos Node
@@ -60,7 +62,7 @@ Alcance de referencia: `docs/planning/implementation-plan.md`.
 ## ADR-0006 — React Hook Form + Zod; Formik como comparación (IP-23)
 - **Contexto**: se piden 2 formularios con RHF, 1 con Formik y una comparación; MON-01 exige validar en servidor.
 - **Decisión**: RHF + `zodResolver` en Producto y Movimiento; Formik en Proveedor. Los esquemas Zod están en
-  `src/lib/schemas` y los reutilizan los Route Handlers. Comparación en `docs/design/forms-comparison.md`.
+  `packages/schemas` y los reutilizan los Route Handlers. Comparación en `docs/design/forms-comparison.md`.
 - **Consecuencias**: una sola definición de reglas para cliente y servidor.
 
 ## ADR-0007 — Una ruta por estrategia de rendering (IP-24)
@@ -76,12 +78,12 @@ Alcance de referencia: `docs/planning/implementation-plan.md`.
 ## ADR-0008 — Un caso real por mecanismo de comunicación (IP-25)
 | Mecanismo | Caso | Ubicación |
 |---|---|---|
-| REST | CRUD de productos, categorías, proveedores, movimientos y usuarios | `src/app/api/*` |
-| WebSocket | Alerta `stock.low` y refresco del dashboard | `services/realtime` |
-| Webhook | Proveedor confirma entrega → movimiento `IN` (firma HMAC-SHA256 + timestamp) | `src/app/api/webhooks/supplier` |
-| GraphQL | `inventorySummary` (query) y `updateMinStock` (mutation) | `src/app/api/graphql` |
-| gRPC | `stock-service` pide precios a `pricing-service` (valoración) | `services/grpc`, `proto/inventory.proto` |
-| SOAP | `GetExchangeRate` con WSDL, consumido para mostrar precio en otra moneda | `services/soap` |
+| REST | CRUD de productos, categorías, proveedores, movimientos y usuarios | `apps/web/src/app/api/*` |
+| WebSocket | Alerta `stock.low` y refresco del dashboard | `apps/realtime` |
+| Webhook | Proveedor confirma entrega → movimiento `IN` (firma HMAC-SHA256 + timestamp) | `apps/web/src/app/api/webhooks/supplier` |
+| GraphQL | `inventorySummary` (query) y `updateMinStock` (mutation) | `apps/web/src/app/api/graphql` |
+| gRPC | `stock-service` pide precios a `pricing-service` (valoración) | `apps/grpc`, `apps/grpc/proto/inventory.proto` |
+| SOAP | `GetExchangeRate` con WSDL, consumido para mostrar precio en otra moneda | `apps/soap` |
 - **Consecuencias**: ningún mecanismo duplica a otro, como pide el enunciado.
 
 ## ADR-0009 — Tailwind + shadcn/ui; Chakra y MUI en `/lab` (IP-26)
@@ -96,7 +98,7 @@ Alcance de referencia: `docs/planning/implementation-plan.md`.
 - **Alternativas**: Jest (más lento con TypeScript/ESM); Cypress (más pesado).
 
 ## ADR-0011 — Despliegue: Vercel + Neon, con respaldo en Docker Compose (IP-28)
-- **Decisión**: la app web en Vercel y PostgreSQL en Neon; `services/realtime` en Render. gRPC y SOAP se
+- **Decisión**: la app web en Vercel y PostgreSQL en Neon; `apps/realtime` en Render. gRPC y SOAP se
   demuestran en local por ser módulos independientes. `docker compose up` + `pnpm dev` reproduce todo en local.
 - **Alternativas**: un VPS con todo en compose (más mantenimiento).
 - **Consecuencias**: CORS y orígenes permitidos por variable de entorno (MON-07).

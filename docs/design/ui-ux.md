@@ -33,7 +33,7 @@ Breakpoints (Tailwind): **mobile** first (360 px), `md` 768 px (tablet), `lg` 10
 
 ## 2. Layout (app shell)
 
-Private screens (S2 to S8) share one layout (`src/app/(dashboard)/layout.tsx`, IP-29).
+Private screens (S2 to S8) share one layout (`apps/web/src/app/(dashboard)/layout.tsx`, IP-29).
 
 Mobile (360 px): top bar with a menu button; the menu opens as a full-height drawer.
 
@@ -294,7 +294,7 @@ Mobile                               Desktop (3-4 column grid)
 
 ## 4. Design tokens
 
-Defined as CSS variables in `src/app/globals.css` and exposed to Tailwind v4 with `@theme`
+Defined as CSS variables in `apps/web/src/app/globals.css` and exposed to Tailwind v4 with `@theme`
 (ADR-0009). Dark mode uses the `.dark` class on `<html>`; the choice is saved in `ui-store` (ADR-0005).
 
 ### 4.1 Colors
@@ -394,7 +394,7 @@ Minimum touch target: 44 x 44 px for buttons and menu items on mobile.
 
 ## 5. Reusable components
 
-From shadcn/ui (ADR-0009), copied into `src/components/ui/`, plus a few app components.
+From shadcn/ui (ADR-0009), copied into `packages/ui`, plus a few app components.
 
 | Component | Source | Used in |
 | --- | --- | --- |
