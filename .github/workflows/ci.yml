@@ -17,11 +17,10 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm prisma generate
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm build
+      - run: pnpm turbo run lint typecheck test build
         env:
           DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
           AUTH_SECRET: ci-secret
+          REALTIME_URL: http://localhost:4001
+          SUPPLIER_WEBHOOK_SECRET: ci-webhook-secret
+          ALLOWED_ORIGINS: http://localhost:3000
