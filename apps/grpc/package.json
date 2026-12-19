@@ -1,0 +1,18 @@
+{
+  "name": "@inventory/grpc",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@inventory/eslint-config": "workspace:*",
+    "@inventory/typescript-config": "workspace:*",
+    "@types/node": "^20",
+    "eslint": "^9",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  }
+}
