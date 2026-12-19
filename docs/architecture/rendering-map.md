@@ -1,7 +1,7 @@
 # Rendering map
 
 Jira: [IP-10](https://brunosapedro123.atlassian.net/browse/IP-10) · Confluence: *1. Architecture > 1.3 Rendering map*
-Decision: [ADR-0007](../adr/ADR-0007-rendering-strategies.md). Implementation: IP-44 (IP-30 for `/products`).
+Decision: [ADR-0007](../adr/decision-log.md#adr-0007--una-ruta-por-estrategia-de-rendering-ip-24). Implementation: IP-44 (IP-30 for `/products`).
 
 For each route: **where** the code runs, **when** the HTML is generated and **how** it is updated.
 Every page shows a `RenderBadge` with its strategy and the time the HTML was generated, so the
@@ -13,33 +13,53 @@ difference is visible in the demo.
 | --- | --- | --- | --- | --- | --- | --- |
 | `/dashboard` | SSR | Server (Node.js), on every request | On each request | Always fresh: each reload runs the query again | Prisma (indicators, low stock) | Yes |
 | `/about` | SSG | Build machine | Once, in `next build` | Only with a new build and deploy | Static text | No |
-| `/catalog` | ISR | Server, in the background | At build, then regenerated | Time: `revalidate = 60` s. On demand: `revalidateTag("products")` after a product change | Prisma through a cached function tagged `products` | No |
+| `/catalog` | ISR | Server, in the background | At build, then regenerated | Time: `"use cache"` + `cacheLife({ revalidate: 60 })`. On demand: `revalidateTag("products", "max")` after a product change | Prisma through a cached function tagged `products` | No |
 | `/products` | CSR | Browser | The server sends a shell; the list is drawn in the browser | TanStack Query refetch, invalidation after a mutation and after realtime events | `GET /api/products` | Yes |
 | `/catalog-static` | Jamstack | Static HTML (CDN) + browser JavaScript | Shell in `next build`; data in the browser | Every visit calls the public API | `GET /api/public/products` | No |
 
 ## 2. How each one is coded (App Router)
 
+`next.config.ts` enables `cacheComponents: true`, so route segment exports (`export const dynamic` and `export const revalidate`) are not used.
+
 ```tsx
-// /dashboard - SSR
-export const dynamic = "force-dynamic";
-export default async function DashboardPage() {
+// /dashboard - SSR (connection()/cookies() inside <Suspense>)
+import { Suspense } from "react";
+import { connection } from "next/server";
+
+async function DashboardContent() {
+  await connection(); // or cookies() for session; runs on every request
   const summary = await getInventorySummary(); // Prisma, runs on every request
   return <Dashboard summary={summary} badge={{ strategy: "SSR", generatedAt: new Date() }} />;
 }
 
-// /about - SSG (no dynamic data, no cookies()/headers())
+export default function DashboardPage() {
+  return (
+    <Suspense fallback={<DashboardSkeleton />}>
+      <DashboardContent />
+    </Suspense>
+  );
+}
+
+// /about - SSG (no dynamic data, no cookies()/headers()/connection())
 export default function AboutPage() {
   return <About badge={{ strategy: "SSG", generatedAt: new Date() }} />; // date = build time
 }
 
-// /catalog - ISR
-export const revalidate = 60;
+// /catalog - ISR ("use cache" + cacheLife + cacheTag)
+import { cacheLife, cacheTag } from "next/cache";
+
+async function getCatalogProducts() {
+  "use cache";
+  cacheLife({ revalidate: 60 });
+  cacheTag("products");
+  return queryCatalogProducts(); // Prisma query
+}
+
 export default async function CatalogPage() {
-  const products = await getCatalogProducts(); // cached, tag "products"
+  const products = await getCatalogProducts();
   return <Catalog products={products} badge={{ strategy: "ISR", generatedAt: new Date() }} />;
 }
-// in PATCH/POST/DELETE /api/products: revalidateTag("products")
-// (Next.js 16: revalidateTag("products", "max"); version fixed in IP-17)
+// in PATCH/POST/DELETE /api/products: revalidateTag("products", "max")
 
 // /products - CSR
 "use client";
@@ -68,7 +88,7 @@ flowchart LR
     build --> isr0["/catalog HTML v1"]
     build --> jam["/catalog-static shell"]
     req["Each request"] --> ssr["/dashboard HTML (new every time)"]
-    edit["Product edited<br/>revalidateTag('products')"] --> isr1["/catalog HTML v2<br/>(next visit)"]
+    edit["Product edited<br/>revalidateTag('products', 'max')"] --> isr1["/catalog HTML v2<br/>(next visit)"]
     timer["60 s passed"] --> isr1
     browser["Browser"] --> csr["/products list<br/>(TanStack Query)"]
     browser --> jamdata["/catalog-static data<br/>(GET /api/public/products)"]
@@ -91,9 +111,9 @@ in the older **Pages Router**.
 
 | Strategy | App Router (this project) | Pages Router equivalent |
 | --- | --- | --- |
-| SSR | `export const dynamic = "force-dynamic"` or reading `cookies()` / `headers()` in a Server Component | `export async function getServerSideProps()` |
+| SSR | `connection()` / `cookies()` / `headers()` inside `<Suspense>` in a Server Component (`cacheComponents: true`) | `export async function getServerSideProps()` |
 | SSG | Server Component with no dynamic data (default) | `export async function getStaticProps()` (+ `getStaticPaths` for dynamic routes) |
-| ISR | `export const revalidate = 60` + `revalidateTag` / `revalidatePath` | `getStaticProps` returning `{ revalidate: 60 }` + `res.revalidate("/catalog")` in an API route |
+| ISR | `"use cache"` + `cacheLife({ revalidate: 60 })` + `cacheTag("products")`, invalidated with `revalidateTag("products", "max")` / `revalidatePath` | `getStaticProps` returning `{ revalidate: 60 }` + `res.revalidate("/catalog")` in an API route |
 | CSR | Client Component (`"use client"`) with TanStack Query | Page component with `useEffect` or TanStack Query |
 | Jamstack | Static page + client `fetch` to a Route Handler | Static page (`next export` style) + client `fetch` to `pages/api/*` |
 
@@ -103,7 +123,7 @@ Main differences:
 | --- | --- | --- |
 | Default component | Server Component (no JS sent unless `"use client"`) | Client component, hydrated |
 | Data fetching | `async` components and cached functions | Special functions per page (`getServerSideProps`, `getStaticProps`) |
-| Strategy is chosen | Per route segment, by config exports and the APIs used | Per page, by which data function it exports |
+| Strategy is chosen | Per route/component, by `"use cache"` directives, `<Suspense>` and the APIs used | Per page, by which data function it exports |
 | Layouts | Nested `layout.tsx` files | One `_app.tsx` + manual layouts |
 | API | `app/api/**/route.ts` (Web `Request` / `Response`) | `pages/api/*.ts` (`req`, `res`) |
 | Streaming | `loading.tsx` and Suspense built in | Not built in |

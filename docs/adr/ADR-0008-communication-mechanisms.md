@@ -16,12 +16,12 @@ Use REST as the main application API. Each other mechanism has a distinct role, 
 
 | Mechanism | Use case | Location |
 | --- | --- | --- |
-| REST | CRUD for products, categories, suppliers, and users. List and create stock movements. Expose the public catalog and health check. | `src/app/api/*` |
-| WebSocket | Broadcast `movement.created` and `stock.low` to authenticated clients through Socket.IO. | `services/realtime` |
-| Webhook | Confirm a supplier delivery and create an idempotent IN movement. | `src/app/api/webhooks/supplier` |
-| GraphQL | Query `inventorySummary` and let ADMIN update `minStock`. | `src/app/api/graphql` |
-| gRPC | Request one SKU price per call from the pricing service for the inventory valuation demo. | `services/grpc` and `proto/inventory.proto` |
-| SOAP | Demonstrate `GetExchangeRate` with an explicit WSDL. | `services/soap` |
+| REST | CRUD for products, categories, suppliers, and users. List and create stock movements. Expose the public catalog and health check. | `apps/web/src/app/api/*` |
+| WebSocket | Broadcast `movement.created` and `stock.low` to authenticated clients through Socket.IO. | `apps/realtime` |
+| Webhook | Confirm a supplier delivery and create an idempotent IN movement. | `apps/web/src/app/api/webhooks/supplier` |
+| GraphQL | Query `inventorySummary` and let ADMIN update `minStock`. | `apps/web/src/app/api/graphql` |
+| gRPC | Request one SKU price per call from the pricing service for the inventory valuation demo. | `apps/grpc` and `apps/grpc/proto/inventory.proto` |
+| SOAP | Demonstrate `GetExchangeRate` with an explicit WSDL. | `apps/soap` |
 
 ## Alternatives and consequences
 
