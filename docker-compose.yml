@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: inventory
+      POSTGRES_PASSWORD: inventory
+      POSTGRES_DB: inventory
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  realtime:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: sh -c "corepack enable && pnpm --filter @inventory/realtime dev"
+    ports:
+      - "4001:4001"
+    profiles: ["services"]
+
+  grpc:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: sh -c "corepack enable && pnpm --filter @inventory/grpc dev"
+    ports:
+      - "50051:50051"
+    profiles: ["services"]
+
+  soap:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: sh -c "corepack enable && pnpm --filter @inventory/soap dev"
+    ports:
+      - "4002:4002"
+    profiles: ["services"]
+
+volumes:
+  pgdata:

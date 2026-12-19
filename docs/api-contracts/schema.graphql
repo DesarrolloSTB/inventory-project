@@ -1,0 +1,32 @@
+"""Calendar date in America/Guayaquil, formatted YYYY-MM-DD."""
+type DailyMovement {
+  date: String!
+  incoming: Int!
+  outgoing: Int!
+}
+
+type InventorySummary {
+  activeProducts: Int!
+  """Decimal amount in USD."""
+  inventoryValue: String!
+  lowStockProducts: Int!
+  """Seven local dates, oldest first, including days with zero movements."""
+  movements: [DailyMovement!]!
+}
+
+type Product {
+  id: ID!
+  sku: String!
+  name: String!
+  minStock: Int!
+  stock: Int!
+  price: String!
+}
+
+type Query {
+  inventorySummary: InventorySummary!
+}
+
+type Mutation {
+  updateMinStock(productId: ID!, minStock: Int!): Product!
+}
