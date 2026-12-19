@@ -52,8 +52,9 @@ function NavLinks({
               aria-current={active ? "page" : undefined}
               className={cn(
                 // 44px touch target on mobile; left bar marks the current page, not only color.
-                "flex min-h-11 items-center gap-3 rounded-md border-l-4 border-transparent px-3 text-base font-medium text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:min-h-9 lg:text-sm",
-                active && "border-primary bg-muted text-foreground",
+                "flex min-h-11 items-center gap-3 rounded-md border-l-4 border-transparent px-3 text-base font-medium text-sidebar-foreground transition-colors outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring lg:min-h-9 lg:text-sm",
+                active &&
+                  "border-sidebar-primary bg-sidebar-accent text-sidebar-accent-foreground",
               )}
             >
               <Icon className="size-5 shrink-0 lg:size-4" aria-hidden="true" />
@@ -68,17 +69,19 @@ function NavLinks({
 
 function UserBlock({ user }: { user: ShellUser }) {
   return (
-    <div className="flex flex-col gap-3 border-t pt-4">
+    <div className="flex flex-col gap-3 border-t border-sidebar-border pt-4">
       <p className="text-sm">
-        <span className="font-medium">{user.name}</span>
-        <span className="text-muted-foreground"> · {user.role}</span>
+        <span className="font-medium text-sidebar-accent-foreground">
+          {user.name}
+        </span>
+        <span> · {user.role}</span>
       </p>
       {/* TODO(IP-32): replace with the Auth.js signOut server action. */}
       <Link
         href="/login"
         className={cn(
-          buttonVariants({ variant: "outline" }),
-          "min-h-11 w-full lg:min-h-9",
+          buttonVariants({ variant: "ghost" }),
+          "min-h-11 w-full border border-sidebar-border text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring lg:min-h-9",
         )}
       >
         <LogOutIcon aria-hidden="true" />
@@ -126,10 +129,10 @@ export function AppShell({
       </a>
 
       {/* Desktop sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col gap-6 border-r bg-card p-4 lg:sticky lg:top-0 lg:flex lg:h-dvh">
+      <aside className="hidden w-64 shrink-0 flex-col gap-6 border-r border-sidebar-border bg-sidebar p-4 text-sidebar-foreground lg:sticky lg:top-0 lg:flex lg:h-dvh">
         <Link
           href="/dashboard"
-          className="rounded-md px-3 py-1 text-lg font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="rounded-md px-3 py-1 text-lg font-semibold text-sidebar-accent-foreground outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
         >
           {APP_NAME}
         </Link>
@@ -140,7 +143,7 @@ export function AppShell({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b bg-background/95 px-2 backdrop-blur md:px-4 lg:h-16 lg:px-6">
+        <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b bg-card/95 px-2 backdrop-blur md:px-4 lg:h-16 lg:px-6">
           <Button
             variant="ghost"
             size="icon"
@@ -174,9 +177,12 @@ export function AppShell({
 
       {/* Mobile / tablet drawer. Esc, the close button or a link closes it; focus returns to the menu button. */}
       <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
-        <SheetContent side="left" className="w-72 max-w-[85vw] p-0 lg:hidden">
-          <SheetHeader className="border-b">
-            <SheetTitle>{APP_NAME}</SheetTitle>
+        <SheetContent
+          side="left"
+          className="w-72 max-w-[85vw] border-sidebar-border bg-sidebar p-0 text-sidebar-foreground lg:hidden [&>[data-slot=sheet-close]]:text-sidebar-foreground [&>[data-slot=sheet-close]]:hover:bg-sidebar-accent [&>[data-slot=sheet-close]]:hover:text-sidebar-accent-foreground"
+        >
+          <SheetHeader className="border-b border-sidebar-border">
+            <SheetTitle className="text-sidebar-accent-foreground">{APP_NAME}</SheetTitle>
             <SheetDescription className="sr-only">Main menu</SheetDescription>
           </SheetHeader>
           <nav aria-label="Main" className="flex-1 overflow-y-auto px-4">

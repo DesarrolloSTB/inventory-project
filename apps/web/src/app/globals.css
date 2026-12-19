@@ -9,86 +9,88 @@
 
 /*
  * Design tokens (IP-12, docs/design/ui-ux.md section 4; ADR-0009).
+ * IP-29 review: muted, sober palette in both themes (all text pairs >= 4.5:1).
  * Light values in :root, dark values in .dark. The `.dark` class on <html>
  * is set from the ui-store theme (ADR-0005).
  */
 :root {
-  --background: #ffffff;
-  --foreground: #0f172a;
-  --card: #ffffff;
-  --card-foreground: #0f172a;
-  --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #1d4ed8;
+  --background: #e9edf2;
+  --foreground: #1e293b;
+  --card: #f5f7fa;
+  --card-foreground: #1e293b;
+  --popover: #f5f7fa;
+  --popover-foreground: #1e293b;
+  --primary: #34537a;
   --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #475569;
-  --accent: #f1f5f9;
-  --accent-foreground: #0f172a;
-  --destructive: #b91c1c;
+  --secondary: #dde3ea;
+  --secondary-foreground: #1e293b;
+  --muted: #dde3ea;
+  --muted-foreground: #4a5568;
+  --accent: #dde3ea;
+  --accent-foreground: #1e293b;
+  --destructive: #a33a3a;
   --destructive-foreground: #ffffff;
-  --success: #15803d;
+  --success: #2f6b47;
   --success-foreground: #ffffff;
-  --warning: #b45309;
+  --warning: #8a5a1c;
   --warning-foreground: #ffffff;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #2563eb;
-  --chart-1: #1d4ed8;
-  --chart-2: #15803d;
-  --chart-3: #b45309;
-  --chart-4: #b91c1c;
-  --chart-5: #475569;
+  --border: #c9d2dd;
+  --input: #c9d2dd;
+  --ring: #3d6496;
+  --chart-1: #34537a;
+  --chart-2: #2f6b47;
+  --chart-3: #8a5a1c;
+  --chart-4: #a33a3a;
+  --chart-5: #4a5568;
   --radius: 12px;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #0f172a;
-  --sidebar-primary: #1d4ed8;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f1f5f9;
-  --sidebar-accent-foreground: #0f172a;
-  --sidebar-border: #e2e8f0;
-  --sidebar-ring: #2563eb;
+  /* Sidebar: muted dark navy in both themes */
+  --sidebar: #243447;
+  --sidebar-foreground: #c3cedb;
+  --sidebar-primary: #8fb0d6;
+  --sidebar-primary-foreground: #10151c;
+  --sidebar-accent: #30445b;
+  --sidebar-accent-foreground: #f1f5f9;
+  --sidebar-border: #33475e;
+  --sidebar-ring: #8fb0d6;
 }
 
 .dark {
-  --background: #0b1120;
-  --foreground: #e2e8f0;
-  --card: #111827;
-  --card-foreground: #e2e8f0;
-  --popover: #111827;
-  --popover-foreground: #e2e8f0;
-  --primary: #60a5fa;
-  --primary-foreground: #0b1120;
-  --secondary: #1e293b;
-  --secondary-foreground: #e2e8f0;
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
-  --accent: #1e293b;
-  --accent-foreground: #e2e8f0;
-  --destructive: #f87171;
-  --destructive-foreground: #0b1120;
-  --success: #4ade80;
-  --success-foreground: #0b1120;
-  --warning: #fbbf24;
-  --warning-foreground: #0b1120;
-  --border: #334155;
-  --input: #334155;
-  --ring: #93c5fd;
-  --chart-1: #60a5fa;
-  --chart-2: #4ade80;
-  --chart-3: #fbbf24;
-  --chart-4: #f87171;
-  --chart-5: #94a3b8;
-  --sidebar: #111827;
-  --sidebar-foreground: #e2e8f0;
-  --sidebar-primary: #60a5fa;
-  --sidebar-primary-foreground: #0b1120;
-  --sidebar-accent: #1e293b;
-  --sidebar-accent-foreground: #e2e8f0;
-  --sidebar-border: #334155;
-  --sidebar-ring: #93c5fd;
+  --background: #151b24;
+  --foreground: #c9d3df;
+  --card: #1b2330;
+  --card-foreground: #c9d3df;
+  --popover: #1b2330;
+  --popover-foreground: #c9d3df;
+  --primary: #7d9cc4;
+  --primary-foreground: #10151c;
+  --secondary: #232c3a;
+  --secondary-foreground: #c9d3df;
+  --muted: #232c3a;
+  --muted-foreground: #8f9bab;
+  --accent: #232c3a;
+  --accent-foreground: #c9d3df;
+  --destructive: #d27a7a;
+  --destructive-foreground: #10151c;
+  --success: #6fae88;
+  --success-foreground: #10151c;
+  --warning: #c9a25e;
+  --warning-foreground: #10151c;
+  --border: #2c3646;
+  --input: #2c3646;
+  --ring: #7d9cc4;
+  --chart-1: #7d9cc4;
+  --chart-2: #6fae88;
+  --chart-3: #c9a25e;
+  --chart-4: #d27a7a;
+  --chart-5: #8f9bab;
+  --sidebar: #111620;
+  --sidebar-foreground: #b8c3d1;
+  --sidebar-primary: #7d9cc4;
+  --sidebar-primary-foreground: #10151c;
+  --sidebar-accent: #1f2835;
+  --sidebar-accent-foreground: #dce3ec;
+  --sidebar-border: #232c3a;
+  --sidebar-ring: #7d9cc4;
 }
 
 @theme inline {
