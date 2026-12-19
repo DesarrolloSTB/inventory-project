@@ -37,3 +37,48 @@ export const productPatchSchema = productInputSchema
 
 export type ProductInput = z.infer<typeof productInputSchema>;
 export type ProductPatch = z.infer<typeof productPatchSchema>;
+
+/** `Product` in openapi.yaml: what the API answers for a product. */
+export const productSchema = z.object({
+  id: z.uuid(),
+  sku: z.string().min(1),
+  name: z.string().min(1),
+  price: z.string().regex(PRICE_PATTERN),
+  minStock: z.number().int().min(0),
+  categoryId: z.uuid(),
+  supplierId: z.uuid(),
+  active: z.boolean(),
+  stock: z.number().int().min(0),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+
+/** `Category` in openapi.yaml. */
+export const categorySchema = z.object({
+  id: z.uuid(),
+  name: z.string().min(1),
+  createdAt: z.iso.datetime(),
+});
+
+/** Paged list answer used by `GET /api/products`, `GET /api/categories`, etc. */
+export function pageSchema<T extends z.ZodType>(item: T) {
+  return z.object({
+    items: z.array(item),
+    page: z.number().int().min(1),
+    pageSize: z.number().int().min(1),
+    total: z.number().int().min(0),
+  });
+}
+
+/** Query parameters of `GET /api/products`. */
+export type ProductListParams = {
+  page?: number;
+  pageSize?: number;
+  q?: string;
+  categoryId?: string;
+  lowStock?: boolean;
+};
+
+export type Product = z.infer<typeof productSchema>;
+export type Category = z.infer<typeof categorySchema>;
+export type Page<T> = { items: T[]; page: number; pageSize: number; total: number };

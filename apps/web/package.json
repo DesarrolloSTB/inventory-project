@@ -16,6 +16,7 @@
     "@inventory/db": "workspace:*",
     "@inventory/schemas": "workspace:*",
     "@inventory/ui": "workspace:*",
+    "@tanstack/react-query": "^5.108.7",
     "lucide-react": "^1.85.0",
     "next": "16.4.6",
     "react": "19.3.0",

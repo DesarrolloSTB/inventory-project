@@ -1,6 +1,6 @@
 import { movementInputSchema, toFieldErrors, type MovementInput } from "@inventory/schemas";
 import { ApiError } from "../../lib/api-client";
-import { MOCK_PRODUCTS, delay } from "../../lib/mock-catalog";
+import { MOCK_PRODUCTS, PRODUCTS_WITH_MOVEMENTS, delay } from "../../lib/mock-catalog";
 
 export type Movement = MovementInput & {
   id: string;
@@ -43,6 +43,8 @@ export async function createMovement(input: MovementInput): Promise<Movement> {
   }
 
   product.stock += data.type === "IN" ? data.quantity : -data.quantity;
+  product.updatedAt = new Date().toISOString();
+  PRODUCTS_WITH_MOVEMENTS.add(product.id);
   return {
     ...data,
     id: crypto.randomUUID(),

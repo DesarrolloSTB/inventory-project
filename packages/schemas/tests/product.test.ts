@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { productInputSchema, productPatchSchema, toFieldErrors } from "../src";
+import {
+  categorySchema,
+  pageSchema,
+  productInputSchema,
+  productPatchSchema,
+  productSchema,
+  toFieldErrors,
+} from "../src";
 
 const valid = {
   sku: "SKU-001",
@@ -75,5 +82,30 @@ describe("productPatchSchema", () => {
 
   it("rejects an empty body", () => {
     expect(productPatchSchema.safeParse({}).success).toBe(false);
+  });
+});
+
+describe("productSchema and pageSchema (API answers)", () => {
+  const product = {
+    ...valid,
+    id: "1a5b0c6d-7e8f-4a9b-8c0d-1e2f3a4b5c6d",
+    active: true,
+    stock: 3,
+    createdAt: "2026-12-01T10:00:00.000Z",
+    updatedAt: "2026-12-01T10:00:00.000Z",
+  };
+
+  it("accepts a product page like the contract", () => {
+    const page = { items: [product], page: 1, pageSize: 20, total: 1 };
+    expect(pageSchema(productSchema).parse(page)).toEqual(page);
+  });
+
+  it("rejects a product without stock", () => {
+    expect(productSchema.safeParse({ ...product, stock: undefined }).success).toBe(false);
+  });
+
+  it("accepts a category", () => {
+    const category = { id: valid.categoryId, name: "Electronics", createdAt: product.createdAt };
+    expect(categorySchema.parse(category)).toEqual(category);
   });
 });
