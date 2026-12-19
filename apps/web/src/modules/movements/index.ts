@@ -1,2 +1,3 @@
 // Public API for movements module
-export {};
+export { createMovement, type Movement } from "./api";
+export { MovementForm } from "./ui/movement-form";
