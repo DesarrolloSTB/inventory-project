@@ -301,30 +301,38 @@ Defined as CSS variables in `apps/web/src/app/globals.css` and exposed to Tailwi
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
-| `--color-background` | `#FFFFFF` | `#0B1120` | Page background |
-| `--color-foreground` | `#0F172A` | `#E2E8F0` | Main text |
-| `--color-card` | `#FFFFFF` | `#111827` | Cards, dialogs |
-| `--color-muted` | `#F1F5F9` | `#1E293B` | Table header, secondary surfaces |
-| `--color-muted-foreground` | `#475569` | `#94A3B8` | Secondary text, help text |
-| `--color-border` | `#E2E8F0` | `#334155` | Borders, dividers, inputs |
-| `--color-primary` | `#1D4ED8` | `#60A5FA` | Main buttons, links, active menu |
-| `--color-primary-foreground` | `#FFFFFF` | `#0B1120` | Text on primary |
-| `--color-destructive` | `#B91C1C` | `#F87171` | Delete, errors |
-| `--color-success` | `#15803D` | `#4ADE80` | IN movements, success toasts |
-| `--color-warning` | `#B45309` | `#FBBF24` | Low stock |
-| `--color-ring` | `#2563EB` | `#93C5FD` | Focus ring |
+| `--color-background` | `#E9EDF2` | `#151B24` | Page background |
+| `--color-foreground` | `#1E293B` | `#C9D3DF` | Main text |
+| `--color-card` | `#F5F7FA` | `#1B2330` | Cards, dialogs, top bar |
+| `--color-muted` | `#DDE3EA` | `#232C3A` | Table header, secondary surfaces |
+| `--color-muted-foreground` | `#4A5568` | `#8F9BAB` | Secondary text, help text |
+| `--color-border` | `#C9D2DD` | `#2C3646` | Borders, dividers, inputs |
+| `--color-primary` | `#34537A` | `#7D9CC4` | Main buttons, links |
+| `--color-primary-foreground` | `#FFFFFF` | `#10151C` | Text on primary |
+| `--color-destructive` | `#A33A3A` | `#D27A7A` | Delete, errors |
+| `--color-success` | `#2F6B47` | `#6FAE88` | IN movements, success toasts |
+| `--color-warning` | `#8A5A1C` | `#C9A25E` | Low stock |
+| `--color-ring` | `#3D6496` | `#7D9CC4` | Focus ring |
+| `--color-sidebar` | `#243447` | `#111620` | Sidebar and mobile drawer (muted dark navy in both themes) |
+| `--color-sidebar-foreground` | `#C3CEDB` | `#B8C3D1` | Menu text |
+| `--color-sidebar-accent` | `#30445B` | `#1F2835` | Active / hover menu item |
+| `--color-sidebar-primary` | `#8FB0D6` | `#7D9CC4` | Left bar of the active item |
+
+The palette is muted on purpose (IP-29 review): no pure white or very bright colors in either theme.
 
 Measured contrast (WCAG 2.1, minimum 4.5:1 for normal text):
 
 | Pair | Light | Dark |
 | --- | --- | --- |
-| foreground on background | 17.85 | 15.27 |
-| muted-foreground on background | 7.58 | 7.34 |
-| muted-foreground on muted | 6.92 | 5.71 |
-| primary-foreground on primary | 6.70 | 7.41 |
-| destructive text on background | 6.47 | 6.81 |
-| success text on background | 5.02 | 10.81 |
-| warning text on background | 5.02 | 11.28 |
+| foreground on background | 12.44 | 11.42 |
+| muted-foreground on background | 6.40 | 6.13 |
+| muted-foreground on muted | 5.82 | 4.99 |
+| primary-foreground on primary | 7.88 | 6.48 |
+| destructive text on card | 6.07 | 5.12 |
+| success text on card | 5.90 | 6.08 |
+| warning text on card | 5.50 | 6.63 |
+| sidebar-foreground on sidebar | 7.95 | 10.15 |
+| sidebar-accent-foreground on sidebar-accent | 9.11 | 11.49 |
 
 ### 4.2 Typography
 
