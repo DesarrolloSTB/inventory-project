@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import { AppToaster } from "@/components/layout/app-toaster";
 import { ThemeScript } from "@/components/layout/theme-script";
 import { ThemeSync } from "@/components/layout/theme-sync";
+import { QueryProvider } from "@/components/providers/query-provider";
 import "./globals.css";
 
 const inter = Inter({
@@ -38,7 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col">
         <ThemeSync />
-        {children}
+        <QueryProvider>{children}</QueryProvider>
         <AppToaster />
       </body>
     </html>

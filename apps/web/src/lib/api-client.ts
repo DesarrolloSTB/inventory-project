@@ -1,0 +1,52 @@
+import { apiErrorSchema, type FieldErrors } from "@inventory/schemas";
+
+/** Error thrown for any non-2xx REST answer, with the body defined in openapi.yaml. */
+export class ApiError extends Error {
+  readonly status: number;
+  readonly requestId?: string;
+  readonly fieldErrors?: FieldErrors;
+
+  constructor(
+    status: number,
+    message: string,
+    options: { requestId?: string; fieldErrors?: FieldErrors } = {},
+  ) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.requestId = options.requestId;
+    this.fieldErrors = options.fieldErrors;
+  }
+}
+
+/**
+ * Sends JSON to a Route Handler and returns the parsed answer.
+ * Throws `ApiError` with the server message and field errors (400/409, MON-01).
+ */
+export async function sendJson<T>(
+  url: string,
+  body: unknown,
+  init: { method?: "POST" | "PATCH" | "PUT"; fetchFn?: typeof fetch } = {},
+): Promise<T> {
+  const { method = "POST", fetchFn = fetch } = init;
+  const response = await fetchFn(url, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+  const data: unknown = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    const parsed = apiErrorSchema.safeParse(data);
+    if (parsed.success) {
+      throw new ApiError(response.status, parsed.data.error, {
+        requestId: parsed.data.requestId,
+        fieldErrors: parsed.data.fieldErrors,
+      });
+    }
+    throw new ApiError(response.status, `Request failed with status ${response.status}`);
+  }
+
+  return data as T;
+}
