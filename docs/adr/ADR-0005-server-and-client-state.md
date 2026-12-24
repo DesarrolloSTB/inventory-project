@@ -63,7 +63,7 @@ Stores in `src/stores/`, each one small and with one job:
 | Store | State | Used by | Persisted |
 | --- | --- | --- | --- |
 | `ui-store.ts` | theme (`light` / `dark`), sidebar open | Layout, theme toggle, header | Yes, theme only (`persist` middleware, `localStorage`) |
-| `inventory-filters-store.ts` | search text, category, low-stock only | Filter bar, product table, URL sync | No |
+| `product-filters-store.ts` | search text, category, low-stock only | Filter bar, product table, URL sync | No |
 | `movement-draft-store.ts` | product, type IN/OUT, quantity, reason being typed | Movement form, product row "Add movement" button | No (cleared after the mutation succeeds) |
 
 The filters store is the shared store the course asks for: the filter bar writes it and the
