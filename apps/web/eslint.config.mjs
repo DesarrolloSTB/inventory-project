@@ -10,9 +10,9 @@ const eslintConfig = defineConfig([
         {
           patterns: [
             {
-              group: ["@/modules/*/*", "!@/modules/*/index"],
+              group: ["@/modules/*/*", "!@/modules/*/index", "!@/modules/*/server"],
               message:
-                "Import modules only through their public index.ts (@/modules/<name>).",
+                "Import modules only through their public index.ts (@/modules/<name>), or @/modules/<name>/server in Route Handlers.",
             },
           ],
         },
