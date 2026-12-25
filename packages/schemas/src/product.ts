@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { MAX_INTEGER } from "./list-query";
+import { atLeastOneField } from "./patch";
 
 /** Same pattern as `ProductInput.price` in docs/api-contracts/openapi.yaml: up to 10 digits and 2 decimals. */
 export const PRICE_PATTERN = /^\d{1,10}(\.\d{1,2})?$/;
@@ -22,6 +24,7 @@ export const productInputSchema = z.strictObject({
     .number({ error: "Enter a whole number" })
     .int("Enter a whole number")
     .min(0, "Minimum stock cannot be negative")
+    .max(MAX_INTEGER, "Minimum stock is too large")
     .optional(),
   categoryId: z.uuid("Select a category"),
   supplierId: z.uuid("Select a supplier"),
@@ -29,11 +32,7 @@ export const productInputSchema = z.strictObject({
 });
 
 /** Body of `PATCH /api/products/{id}` (ProductPatch): any field of the input, at least one. */
-export const productPatchSchema = productInputSchema
-  .partial()
-  .refine((value) => Object.keys(value).length > 0, {
-    message: "Send at least one field to update",
-  });
+export const productPatchSchema = atLeastOneField(productInputSchema.partial());
 
 export type ProductInput = z.infer<typeof productInputSchema>;
 export type ProductPatch = z.infer<typeof productPatchSchema>;

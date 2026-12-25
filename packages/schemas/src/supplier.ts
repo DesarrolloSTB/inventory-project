@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { atLeastOneField } from "./patch";
 
 /** Body of `POST /api/suppliers` (SupplierInput in openapi.yaml). Only the name is required. */
 export const supplierInputSchema = z.strictObject({
@@ -8,6 +9,9 @@ export const supplierInputSchema = z.strictObject({
   /** Tax ID. A string, because it can start with zero. */
   ruc: z.string().trim().min(1, "RUC cannot be blank").nullish(),
 });
+
+/** Body of `PATCH /api/suppliers/{id}` (SupplierPatch). */
+export const supplierPatchSchema = atLeastOneField(supplierInputSchema.partial());
 
 /** `Supplier` in openapi.yaml: what the API answers for a supplier. */
 export const supplierSchema = z.object({
@@ -20,4 +24,5 @@ export const supplierSchema = z.object({
 });
 
 export type SupplierInput = z.infer<typeof supplierInputSchema>;
+export type SupplierPatch = z.infer<typeof supplierPatchSchema>;
 export type Supplier = z.infer<typeof supplierSchema>;
