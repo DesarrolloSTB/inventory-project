@@ -1,0 +1,68 @@
+# Examples of the REST API (IP-38). Contract: openapi.yaml
+# Open this file with the "REST Client" extension of VS Code and press "Send Request".
+#
+# The private endpoints need a session (IP-37): sign in, copy the value of the
+# authjs.session-token cookie from the browser and paste it below. Do not commit it.
+
+@host = http://localhost:3000
+@session = paste-the-cookie-here
+@categoryId = paste-an-id-of-GET-categories
+@supplierId = paste-an-id-of-GET-suppliers
+@productId = paste-an-id-of-GET-products
+
+### Public catalog, no session
+GET {{host}}/api/public/products?page=1&pageSize=5
+
+### Private endpoint without a session: 401
+GET {{host}}/api/products
+
+### Products: search, low stock and pages
+GET {{host}}/api/products?q=cable&lowStock=false&page=1&pageSize=20
+Cookie: authjs.session-token={{session}}
+
+### Categories
+GET {{host}}/api/categories
+Cookie: authjs.session-token={{session}}
+
+### Suppliers
+GET {{host}}/api/suppliers
+Cookie: authjs.session-token={{session}}
+
+### Create a product (ADMIN): 201, or 409 if the SKU exists
+POST {{host}}/api/products
+Content-Type: application/json
+Cookie: authjs.session-token={{session}}
+
+{
+  "sku": "SKU-100",
+  "name": "Laptop stand",
+  "price": "25.90",
+  "minStock": 3,
+  "categoryId": "{{categoryId}}",
+  "supplierId": "{{supplierId}}"
+}
+
+### Wrong data: 400 with fieldErrors
+POST {{host}}/api/products
+Content-Type: application/json
+Cookie: authjs.session-token={{session}}
+
+{ "sku": "", "price": "-1" }
+
+### Edit a product (ADMIN)
+PATCH {{host}}/api/products/{{productId}}
+Content-Type: application/json
+Cookie: authjs.session-token={{session}}
+
+{ "price": "23.50" }
+
+### Delete a product (ADMIN): 204, or 409 if it has movements
+DELETE {{host}}/api/products/{{productId}}
+Cookie: authjs.session-token={{session}}
+
+### Take stock out (ADMIN or OPERATOR): 201, or 409 if there is not enough
+POST {{host}}/api/movements
+Content-Type: application/json
+Cookie: authjs.session-token={{session}}
+
+{ "productId": "{{productId}}", "type": "OUT", "quantity": 2, "reason": "Sale" }
