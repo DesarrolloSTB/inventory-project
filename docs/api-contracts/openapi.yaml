@@ -201,7 +201,7 @@ paths:
                   items:
                     type: array
                     items:
-                      $ref: '#/components/schemas/Category'
+                      $ref: '#/components/schemas/CategoryListItem'
                   page:
                     type: integer
                     minimum: 1
@@ -503,7 +503,7 @@ paths:
                   items:
                     type: array
                     items:
-                      $ref: '#/components/schemas/Movement'
+                      $ref: '#/components/schemas/MovementListItem'
                   page:
                     type: integer
                     minimum: 1
@@ -955,6 +955,17 @@ components:
       - id
       - name
       - createdAt
+    CategoryListItem:
+      allOf:
+      - $ref: '#/components/schemas/Category'
+      - type: object
+        properties:
+          productCount:
+            type: integer
+            minimum: 0
+            description: Products of the category. It can be deleted only when this is 0.
+        required:
+        - productCount
     SupplierInput:
       type: object
       properties:
@@ -1087,6 +1098,32 @@ components:
       - userId
       - externalId
       - createdAt
+    MovementListItem:
+      allOf:
+      - $ref: '#/components/schemas/Movement'
+      - type: object
+        description: Names for the history. OPERATOR cannot read /api/users, so they come here.
+        properties:
+          product:
+            type: object
+            properties:
+              sku:
+                type: string
+              name:
+                type: string
+            required:
+            - sku
+            - name
+          user:
+            type: object
+            properties:
+              name:
+                type: string
+            required:
+            - name
+        required:
+        - product
+        - user
     UserInput:
       type: object
       properties:
