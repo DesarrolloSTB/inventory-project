@@ -17,9 +17,11 @@ Modular monolith managed with **Turborepo** and **pnpm workspaces**.
 ## Commands
 
 ```bash
+cp .env.example .env   # then set your own values
 pnpm install
 pnpm db:up
-pnpm turbo run db:generate
+pnpm db:migrate         # creates the five tables
+pnpm db:seed            # demo data, only on an empty database
 pnpm turbo run dev
 pnpm turbo run lint typecheck test build
 ```
