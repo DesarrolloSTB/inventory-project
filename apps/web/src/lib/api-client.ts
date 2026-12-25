@@ -19,6 +19,11 @@ export class ApiError extends Error {
   }
 }
 
+/** Reads JSON from a Route Handler. Throws `ApiError` like `sendJson`. */
+export async function getJson<T>(url: string, fetchFn: typeof fetch = fetch): Promise<T> {
+  return readAnswer<T>(await fetchFn(url));
+}
+
 /**
  * Sends JSON to a Route Handler and returns the parsed answer.
  * Throws `ApiError` with the server message and field errors (400/409, MON-01).
@@ -34,7 +39,10 @@ export async function sendJson<T>(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+  return readAnswer<T>(response);
+}
 
+async function readAnswer<T>(response: Response): Promise<T> {
   const data: unknown = await response.json().catch(() => null);
 
   if (!response.ok) {
