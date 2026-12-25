@@ -2,3 +2,4 @@
 export * from "./api-error";
 export * from "./movement";
 export * from "./product";
+export * from "./supplier";

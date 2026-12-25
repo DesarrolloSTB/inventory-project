@@ -1,4 +1,5 @@
 import { ApiError } from "../api-client";
+import { errorMessage } from "../error-message";
 
 export type ServerErrorTarget<TField extends string> = {
   /** Fields of the form; field errors for other keys go to the root message. */
@@ -19,7 +20,7 @@ export function applyServerErrors<TField extends string>(
   target: ServerErrorTarget<TField>,
 ): string {
   if (!(error instanceof ApiError)) {
-    const message = "Could not reach the server. Try again.";
+    const message = errorMessage(error);
     target.setRootError(message);
     return message;
   }
@@ -42,8 +43,8 @@ export function applyServerErrors<TField extends string>(
   if (error.status === 409 && target.conflictField && !hasFieldErrors) {
     target.setFieldError(target.conflictField, error.message);
   } else if (rootMessages.length > 0 || !hasFieldErrors) {
-    target.setRootError(rootMessages[0] ?? error.message);
+    target.setRootError(rootMessages[0] ?? errorMessage(error));
   }
 
-  return error.message;
+  return errorMessage(error);
 }
