@@ -36,3 +36,15 @@ export async function getInventorySummary(now = new Date()): Promise<InventorySu
   ]);
   return { ...products[0], movements };
 }
+
+export type LowStockProduct = { id: string; sku: string; name: string; stock: number; minStock: number };
+
+/** The active products with the least stock, for the list under the chart. */
+export async function getLowStockProducts(take = 5): Promise<LowStockProduct[]> {
+  return prisma.product.findMany({
+    where: { active: true, stock: { lte: prisma.product.fields.minStock } },
+    select: { id: true, sku: true, name: true, stock: true, minStock: true },
+    orderBy: [{ stock: "asc" }, { sku: "asc" }],
+    take,
+  });
+}

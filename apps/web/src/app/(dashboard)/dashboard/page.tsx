@@ -1,39 +1,46 @@
 import type { Metadata } from "next";
-import { Card, CardContent, CardHeader, CardTitle, Skeleton } from "@inventory/ui";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { Skeleton } from "@inventory/ui";
+import { requireRole } from "@/lib/authz";
+import { LowStockList, MovementsChart, SummaryCards } from "@/modules/dashboard";
+import { getInventorySummary, getLowStockProducts } from "@/modules/dashboard/server";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-const INDICATORS = [
-  "Active products",
-  "Inventory value",
-  "Low stock",
-  "Movements today",
-] as const;
+/** Runs on the server in every request (SSR, ADR-0007), so the numbers are always fresh. */
+async function Indicators() {
+  await connection();
+  await requireRole("ADMIN", "OPERATOR");
+  const [summary, lowStock] = await Promise.all([getInventorySummary(), getLowStockProducts()]);
 
-/** Placeholder until IP-16 adds the real indicators. Shows the loading state of the cards. */
+  return (
+    <>
+      <SummaryCards summary={summary} />
+      <MovementsChart movements={summary.movements} />
+      <LowStockList products={lowStock} />
+    </>
+  );
+}
+
+function LoadingIndicators() {
+  return (
+    <div role="status" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {[1, 2, 3, 4].map((card) => (
+        <Skeleton key={card} className="h-28 rounded-xl" />
+      ))}
+      <span className="sr-only">Loading...</span>
+    </div>
+  );
+}
+
 export default function DashboardPage() {
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-xl font-semibold lg:text-2xl">Dashboard</h1>
-      <section
-        role="status"
-        aria-label="Loading indicators"
-        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
-      >
-        {INDICATORS.map((label) => (
-          <Card key={label}>
-            <CardHeader>
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                {label}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Skeleton className="h-8 w-24" />
-            </CardContent>
-          </Card>
-        ))}
-        <span className="sr-only">Loading...</span>
-      </section>
+      <Suspense fallback={<LoadingIndicators />}>
+        <Indicators />
+      </Suspense>
     </div>
   );
 }
