@@ -4,7 +4,7 @@ Web app to control products, categories, suppliers and stock movements, with two
 Group project of Web Programming, seventh semester: Esteban Narváez, Bruno Sampedro and Luis Daniel Tumbaco.
 
 - **Public URL:** not deployed yet (IP-50).
-- **Status:** the sign-in (IP-37) is not ready, so the private endpoints answer 401 and `/dashboard` shows an error page. The product and movement screens still use sample data. Details in the [compliance matrix](docs/process/compliance-matrix.md).
+- **Status:** sign-in, roles, users, products, movements, new suppliers and the dashboard work with the database. The pending parts are in the [compliance matrix](docs/process/compliance-matrix.md).
 
 ## Stack
 
@@ -60,7 +60,7 @@ On Fedora, SELinux blocks the project folder inside the containers. Use `pnpm de
 | `admin@inventory.example` | ADMIN | `SEED_ADMIN_PASSWORD` of your `.env` |
 | `operator@inventory.example` | OPERATOR | `SEED_OPERATOR_PASSWORD` of your `.env` |
 
-The seed creates them. They cannot sign in until IP-37 is ready.
+The seed creates them. Sign in at <http://localhost:3000/login>. An ADMIN can create more users in `/users`.
 
 ### Try the communication demos
 
@@ -73,6 +73,10 @@ pnpm grpc:client               # asks the prices to the gRPC service
 
 ```bash
 pnpm turbo run lint typecheck test build   # the same as CI
+
+# Tests in the browser, with the seeded database running. Install the browser only the first time.
+pnpm --filter @inventory/web exec playwright install chromium
+pnpm e2e
 ```
 
 ## Structure

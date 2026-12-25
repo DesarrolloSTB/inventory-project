@@ -42,6 +42,11 @@ export async function sendJson<T>(
   return readAnswer<T>(response);
 }
 
+/** Deletes a resource. The server answers 204, without a body. */
+export async function sendDelete(url: string, fetchFn: typeof fetch = fetch): Promise<void> {
+  await readAnswer(await fetchFn(url, { method: "DELETE" }));
+}
+
 async function readAnswer<T>(response: Response): Promise<T> {
   const data: unknown = await response.json().catch(() => null);
 

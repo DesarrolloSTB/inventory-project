@@ -1,6 +1,7 @@
 "use client";
 
 import type { FormEvent } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useFormik } from "formik";
 import { supplierInputSchema, type Supplier, type SupplierInput } from "@inventory/schemas";
 import { Button, Input, toast } from "@inventory/ui";
@@ -22,6 +23,7 @@ function toInput({ name, ruc, email, phone }: FormValues): SupplierInput {
 
 /** Supplier form (RF-04, ADR-0006). The only one with Formik; see docs/design/forms-comparison.md. */
 export function SupplierForm({ onSaved }: { onSaved?: (supplier: Supplier) => void }) {
+  const queryClient = useQueryClient();
   const formik = useFormik<FormValues>({
     initialValues: EMPTY,
     validate: (values) => validate(toInput(values)),
@@ -32,6 +34,7 @@ export function SupplierForm({ onSaved }: { onSaved?: (supplier: Supplier) => vo
         const supplier = await createSupplier(supplierInputSchema.parse(toInput(values)));
         toast.success(`Supplier ${supplier.name} saved`);
         form.resetForm();
+        void queryClient.invalidateQueries({ queryKey: ["suppliers"] }); // options of the product form
         onSaved?.(supplier);
       } catch (error) {
         const message = applyServerErrors(error, {

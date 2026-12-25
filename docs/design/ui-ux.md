@@ -256,10 +256,11 @@ Mobile                               Desktop
 | ana@inv.ec        Active       |   | Ana Perez   ana@inv.ec     OPERATOR  Yes      |
 | [Edit] [Deactivate]            |   | ...                        [Edit][Deactivate] |
 +--------------------------------+   +-----------------------------------------------+
-Form: Name *, Email *, Role * (ADMIN / OPERATOR), Password * (min 12), Active.
+Form: Name *, Email *, Role * (ADMIN / OPERATOR), Password * (min 12).
 ```
 
-- An OPERATOR who opens `/users` by URL sees "You do not have permission to see this page" (403 from the server).
+- An OPERATOR who opens `/users` by URL sees "You do not have permission to see this page", and `/api/users` answers 403.
+- When editing, an empty password keeps the current one. Deactivate asks for confirmation; nobody can deactivate their own user.
 
 ### S9 and S10. Public catalog `/catalog` (ISR) and `/catalog-static` (Jamstack)
 

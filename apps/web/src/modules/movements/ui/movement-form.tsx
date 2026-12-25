@@ -1,6 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { useForm, type Resolver } from "react-hook-form";
 import { MOVEMENT_TYPES, movementInputSchema, type MovementInput } from "@inventory/schemas";
 import { Button, Input, Label, cn, toast } from "@inventory/ui";
@@ -50,6 +52,8 @@ export function MovementForm({
   onSaved,
   onCancel,
 }: MovementFormProps) {
+  const router = useRouter();
+  const queryClient = useQueryClient();
   const {
     register,
     control,
@@ -69,6 +73,9 @@ export function MovementForm({
         `${movement.type === "IN" ? "Entry" : "Exit"} of ${movement.quantity} unit(s) registered`,
       );
       reset(EMPTY);
+      // The stock changed: in the product list (browser cache) and in the options (server).
+      void queryClient.invalidateQueries({ queryKey: ["products"] });
+      router.refresh();
       onSaved?.(movement);
     } catch (error) {
       const message = applyServerErrors(error, {
