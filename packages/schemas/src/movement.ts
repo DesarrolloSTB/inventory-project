@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_INTEGER } from "./list-query";
 
 export const MOVEMENT_TYPES = ["IN", "OUT"] as const;
 export const movementTypeSchema = z.enum(MOVEMENT_TYPES, {
@@ -18,7 +19,8 @@ export const movementInputSchema = z.strictObject({
   quantity: z
     .number({ error: "Enter a whole number" })
     .int("Enter a whole number")
-    .min(1, "Quantity must be at least 1"),
+    .min(1, "Quantity must be at least 1")
+    .max(MAX_INTEGER, "Quantity is too large"),
   reason: z
     .string()
     .trim()
