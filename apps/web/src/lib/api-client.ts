@@ -42,6 +42,11 @@ export async function sendJson<T>(
   return readAnswer<T>(response);
 }
 
+/** Deletes a record. The API answers 204 without a body, or 409 when other records use it. */
+export async function deleteResource(url: string, fetchFn: typeof fetch = fetch): Promise<void> {
+  await readAnswer(await fetchFn(url, { method: "DELETE" }));
+}
+
 async function readAnswer<T>(response: Response): Promise<T> {
   const data: unknown = await response.json().catch(() => null);
 
