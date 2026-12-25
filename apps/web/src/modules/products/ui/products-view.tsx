@@ -7,7 +7,6 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
   Input,
@@ -26,8 +25,11 @@ import {
   toast,
 } from "@inventory/ui";
 import type { ProductInput } from "@inventory/schemas";
+import { ConfirmDialog } from "@/components/feedback/confirm-dialog";
+import { EmptyState } from "@/components/feedback/empty-state";
 import { canManageProducts, useCurrentUser } from "@/components/layout/current-user";
 import { ApiError } from "@/lib/api-client";
+import { errorMessage } from "@/lib/error-message";
 import { MOCK_SUPPLIERS } from "@/lib/mock-catalog";
 import {
   useCategories,
@@ -56,10 +58,6 @@ function toFormValues(product: Product): ProductInput {
     categoryId: product.categoryId,
     supplierId: product.supplierId,
   };
-}
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : "Something went wrong. Try again.";
 }
 
 function LowStockBadge() {
@@ -226,10 +224,7 @@ export function ProductsView() {
           </Button>
         </div>
       ) : items.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed p-10 text-center">
-          <p className="font-medium">
-            {hasFilters ? "No products match your filters" : "There are no products yet"}
-          </p>
+        <EmptyState title={hasFilters ? "No products match your filters" : "There are no products yet"}>
           {hasFilters ? (
             <Button variant="outline" onClick={() => updateFilters(NO_FILTERS)}>
               Clear filters
@@ -240,7 +235,7 @@ export function ProductsView() {
               New product
             </Button>
           ) : null}
-        </div>
+        </EmptyState>
       ) : (
         <>
           {/* Mobile: cards */}
@@ -364,29 +359,16 @@ export function ProductsView() {
         </DialogContent>
       </Dialog>
 
-      {/* Delete confirmation */}
-      <Dialog open={deleting !== null} onOpenChange={(open) => (open ? null : setDeleting(null))}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Delete {deleting?.sku}?</DialogTitle>
-            <DialogDescription>
-              {deleting?.name} will be removed. This cannot be undone.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setDeleting(null)}
-              disabled={deleteMutation.isPending}
-            >
-              Cancel
-            </Button>
-            <Button variant="destructive" onClick={confirmDelete} disabled={deleteMutation.isPending}>
-              {deleteMutation.isPending ? "Deleting..." : "Delete"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        open={deleting !== null}
+        title={`Delete ${deleting?.sku ?? "product"}?`}
+        description={`${deleting?.name ?? "The product"} will be removed. This cannot be undone.`}
+        confirmLabel="Delete"
+        pendingLabel="Deleting..."
+        pending={deleteMutation.isPending}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleting(null)}
+      />
     </div>
   );
 }
