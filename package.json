@@ -15,7 +15,8 @@
     "db:seed": "turbo run db:seed",
     "db:studio": "turbo run db:studio",
     "grpc:server": "pnpm --filter @inventory/grpc server",
-    "grpc:client": "pnpm --filter @inventory/grpc client"
+    "grpc:client": "pnpm --filter @inventory/grpc client",
+    "webhook:send": "node --env-file-if-exists=.env scripts/send-supplier-webhook.ts"
   },
   "devDependencies": {
     "turbo": "2.11.14"
