@@ -34,6 +34,12 @@ export const productInputSchema = z.strictObject({
 /** Body of `PATCH /api/products/{id}` (ProductPatch): any field of the input, at least one. */
 export const productPatchSchema = atLeastOneField(productInputSchema.partial());
 
+/** Arguments of the GraphQL mutation `updateMinStock` (schema.graphql, IP-41). */
+export const updateMinStockSchema = z.strictObject({
+  productId: z.uuid("The id is not valid"),
+  minStock: productInputSchema.shape.minStock.unwrap(),
+});
+
 export type ProductInput = z.infer<typeof productInputSchema>;
 export type ProductPatch = z.infer<typeof productPatchSchema>;
 
