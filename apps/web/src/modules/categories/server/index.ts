@@ -9,10 +9,15 @@ function writeError(error: unknown, name?: string): unknown {
 }
 
 export async function listCategories(page: PageQuery) {
-  const [items, total] = await prisma.$transaction([
-    prisma.category.findMany({ orderBy: { name: "asc" }, ...pageArgs(page) }),
+  const [rows, total] = await prisma.$transaction([
+    prisma.category.findMany({
+      include: { _count: { select: { products: true } } },
+      orderBy: { name: "asc" },
+      ...pageArgs(page),
+    }),
     prisma.category.count(),
   ]);
+  const items = rows.map(({ _count, ...category }) => ({ ...category, productCount: _count.products }));
   return { items, ...page, total };
 }
 

@@ -3,9 +3,14 @@ import { MAX_INTEGER, type MovementInput, type PageQuery } from "@inventory/sche
 import { HttpError } from "@/lib/errors";
 import { pageArgs } from "@/lib/paginate";
 
+/** The history, newest first, with the names of the product and the user (only the name: OPERATOR reads it too). */
 export async function listMovements(page: PageQuery) {
   const [items, total] = await prisma.$transaction([
-    prisma.movement.findMany({ orderBy: [{ createdAt: "desc" }, { id: "asc" }], ...pageArgs(page) }),
+    prisma.movement.findMany({
+      include: { product: { select: { sku: true, name: true } }, user: { select: { name: true } } },
+      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+      ...pageArgs(page),
+    }),
     prisma.movement.count(),
   ]);
   return { items, ...page, total };
