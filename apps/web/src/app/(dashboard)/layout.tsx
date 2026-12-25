@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { AppShell, type ShellUser } from "@/components/layout/app-shell";
 import { CurrentUserProvider } from "@/components/layout/current-user";
 
@@ -14,7 +15,10 @@ const placeholderUser: ShellUser = { name: "Demo User", role: "ADMIN" };
 export default function DashboardLayout({ children }: LayoutProps<"/">) {
   return (
     <CurrentUserProvider user={placeholderUser}>
-      <AppShell user={placeholderUser}>{children}</AppShell>
+      {/* The menu reads the URL, which is unknown at build time in routes like /products/[id]. */}
+      <Suspense>
+        <AppShell user={placeholderUser}>{children}</AppShell>
+      </Suspense>
     </CurrentUserProvider>
   );
 }
