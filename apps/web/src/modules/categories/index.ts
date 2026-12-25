@@ -1,2 +1,2 @@
 // Public API for categories module
-export {};
+export { CategoriesView } from "./ui/categories-view";
