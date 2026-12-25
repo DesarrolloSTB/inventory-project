@@ -13,7 +13,9 @@
     "db:generate": "turbo run db:generate",
     "db:migrate": "turbo run db:migrate",
     "db:seed": "turbo run db:seed",
-    "db:studio": "turbo run db:studio"
+    "db:studio": "turbo run db:studio",
+    "grpc:server": "pnpm --filter @inventory/grpc server",
+    "grpc:client": "pnpm --filter @inventory/grpc client"
   },
   "devDependencies": {
     "turbo": "2.11.14"
