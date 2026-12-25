@@ -7,64 +7,90 @@ estructura real: un monorepo Turborepo con `apps/*` y `packages/*` (ADR-0012).
 - `apps/realtime`, `apps/grpc`, `apps/soap`: servicios independientes.
 - `packages/db`, `packages/schemas`, `packages/ui`, `packages/typescript-config`, `packages/eslint-config`: código y configuración compartidos.
 
+**Estado al 2026-12-25 (rama `dev`).** *Hecho*: está en el código y se probó. *Parcial*: falta la parte
+indicada. *Pendiente*: no existe todavía. El inicio de sesión (IP-37) no existe aún; por eso los roles se
+probaron con una sesión simulada y varios requisitos siguen en *Parcial*.
+
 ## Requisitos funcionales
 
-| Requisito | Implementación | Ubicación | Evidencia |
-|---|---|---|---|
-| RF-01 Login/logout | Auth.js Credentials, sesión httpOnly | `apps/web/src/auth.ts`, `apps/web/src/app/login` | E2E login/logout |
-| RF-02 Roles | `ADMIN` y `OPERATOR`; `requireRole()` en servidor | `apps/web/src/lib/authz.ts`, `apps/web/src/app/api/**` | E2E 403 |
-| RF-03 CRUD + movimientos | Category, Supplier, Product y Movement | `apps/web/src/modules/*`, `apps/web/src/app/api/*` | CRUD en UI y API |
-| RF-04 Validación | Zod + RHF / Formik, errores por campo y toast | `packages/schemas`, `apps/web/src/modules/*/ui` | Tests de validación |
-| RF-05 Búsqueda/filtros | `q`, categoría, stock bajo y paginación | `apps/web/src/app/api/products/route.ts`, `/products` | Demo con 3 páginas |
-| RF-06 Dashboard | Totales, valor, stock bajo, 7 días | `apps/web/src/app/dashboard/page.tsx` | Captura SSR |
-| RF-07 API + realtime | REST, GraphQL, webhook, gRPC, SOAP, WS | `apps/web/src/app/api/*`, `apps/realtime`, `apps/grpc`, `apps/soap` | Eventos en vivo |
-| RF-08 Responsive | Tailwind mobile-first | `packages/ui`, `apps/web/src/app` | Capturas 360/768/1440 |
-| RF-09 Persistencia | PostgreSQL + Prisma, migración y seed | `packages/db` | `prisma studio` |
-| RF-10 Errores | Error boundaries, estados de Query, errores uniformes | `apps/web/src/lib/errors.ts`, `apps/web/src/app/error.tsx` | Test de error sin stack |
+| Requisito | Estado | Implementación | Ubicación | Evidencia |
+|---|---|---|---|---|
+| RF-01 Login/logout | Pendiente (IP-37) | Auth.js Credentials, sesión httpOnly | — | — |
+| RF-02 Roles | Parcial: falta la sesión real y la gestión de usuarios (IP-37) | `ADMIN` y `OPERATOR`; `requireRole()` en cada handler | `apps/web/src/lib/authz.ts`, `apps/web/src/app/api/**` | `apps/web/tests/api-roles.test.ts`, `apps/web/tests/graphql.test.ts` |
+| RF-03 CRUD + movimientos | Parcial: la API está hecha; las pantallas de producto y movimiento usan datos de ejemplo y faltan las de categorías y proveedores (IP-54) | Category, Supplier, Product y Movement | `apps/web/src/app/api/*`, `apps/web/src/modules/*/server` | [inventory.http](../api-contracts/inventory.http), `apps/web/tests/unit/movement-service.test.ts` |
+| RF-04 Validación | Hecho | Zod + RHF / Formik, errores por campo y toast | `packages/schemas`, `apps/web/src/modules/*/ui` | `packages/schemas/tests/`, `apps/web/tests/zod-formik.test.ts` |
+| RF-05 Búsqueda/filtros | Parcial: la API está hecha; `/products` usa datos de ejemplo | `q`, categoría, stock bajo y paginación | `apps/web/src/app/api/products/route.ts`, `apps/web/src/modules/products/ui` | `packages/schemas/tests/list-query.test.ts`, `apps/web/tests/product-filters-store.test.ts` |
+| RF-06 Dashboard | Parcial: necesita la sesión (IP-37) y la actualización en vivo (IP-39) | Totales, valor, stock bajo, 7 días | `apps/web/src/app/(dashboard)/dashboard/page.tsx`, `apps/web/src/modules/dashboard` | `apps/web/tests/dashboard.test.tsx` |
+| RF-07 API + realtime | Parcial: falta WebSocket (IP-39) | REST, GraphQL, webhook, gRPC, SOAP, WS | `apps/web/src/app/api/*`, `apps/realtime`, `apps/grpc`, `apps/soap` | Tabla de la Unidad 3 |
+| RF-08 Responsive | Parcial: faltan las pantallas que aún no existen | Tailwind mobile-first | `packages/ui`, `apps/web/src/app` | [accessibility-checklist.md](../design/accessibility-checklist.md) (360, 768 y 1440 px) |
+| RF-09 Persistencia | Hecho | PostgreSQL + Prisma, migración y seed | `packages/db` | `packages/db/prisma/migrations`, `pnpm db:migrate && pnpm db:seed` |
+| RF-10 Errores | Hecho | Páginas de error, estados de Query, errores uniformes | `apps/web/src/lib/errors.ts`, `apps/web/src/app/error.tsx` | `apps/web/tests/errors.test.ts`, `apps/web/tests/server-errors.test.ts` |
 
 ## Unidad 1 — Ecosistema React
 
-| Tecnología | Dónde |
-|---|---|
-| TanStack Query | `/products`: queries de productos/categorías y mutations con invalidación (`apps/web/src/modules/products/ui`) |
-| Tailwind CSS | Estilos globales, tokens y componentes (`packages/ui`) |
-| Zustand | Filtros de productos y preferencia de tema (`apps/web/src/stores`) |
-| React Hook Form | Formularios de Producto y Movimiento (`apps/web/src/modules/*/ui`) |
-| Formik | Formulario de Proveedor + `docs/design/forms-comparison.md` (`apps/web/src/modules/suppliers/ui`) |
-| Chakra UI | Demo aislada en `/lab/chakra` (`apps/web/src/app/lab/chakra`) |
-| Material UI | Demo aislada en `/lab/mui` (`apps/web/src/app/lab/mui`, proveedores, tema propio) |
+| Tecnología | Estado | Dónde | Evidencia |
+|---|---|---|---|
+| TanStack Query | Hecho, con datos de ejemplo hasta conectar la API | `/products`: queries de productos y categorías, y mutations con invalidación (`apps/web/src/modules/products/api.ts`) | `apps/web/tests/products-query.test.ts` |
+| Tailwind CSS | Hecho | Estilos globales, tokens y componentes (`packages/ui`) | `apps/web/src/app/globals.css` |
+| Zustand | Hecho | Filtros de productos y preferencia de tema (`apps/web/src/stores`) | `apps/web/tests/product-filters-store.test.ts` |
+| React Hook Form | Hecho | Formularios de Producto y Movimiento (`apps/web/src/modules/*/ui`) | `/products/new`, `/movements/new` |
+| Formik | Hecho; guardar necesita la sesión (IP-37) | Formulario de Proveedor (`apps/web/src/modules/suppliers/ui`) | `/suppliers/new`, [forms-comparison.md](../design/forms-comparison.md) |
+| Chakra UI | Hecho | Demo aislada en `/lab/chakra` (`apps/web/src/app/lab/chakra`) | [ui-libraries-evaluation.md](../design/ui-libraries-evaluation.md) |
+| Material UI | Hecho; la tabla de proveedores necesita la sesión (IP-37) | Demo aislada en `/lab/mui` (`apps/web/src/app/lab/mui`) | [ui-libraries-evaluation.md](../design/ui-libraries-evaluation.md) |
 
 ## Unidad 2 — Rendering
 
-| Ruta | Estrategia | Evidencia |
-|---|---|---|
-| `/dashboard` | SSR | `connection()` / `cookies()` en `<Suspense>`, hora distinta en cada request |
-| `/about` | SSG | Hora fija del build |
-| `/catalog` | ISR | `"use cache"`, `cacheLife({ revalidate: 60 })` + `cacheTag("products")` (`revalidateTag("products", "max")`) |
-| `/products` | CSR | Fetch en el navegador |
-| `/catalog-static` | Jamstack | HTML prebuild + API pública |
+| Ruta | Estrategia | Estado | Evidencia |
+|---|---|---|---|
+| `/dashboard` | SSR | Hecho; necesita la sesión para mostrar datos (IP-37) | `connection()` en `<Suspense>`: el servidor consulta en cada request |
+| `/about` | SSG | Pendiente (IP-44) | — |
+| `/catalog` | ISR | Pendiente (IP-44) | — |
+| `/products` | CSR | Hecho | Fetch en el navegador (`apps/web/src/modules/products/ui/products-view.tsx`) |
+| `/catalog-static` | Jamstack | Pendiente (IP-44); la API pública ya existe | — |
 
 ## Unidad 3 — Comunicación
 
-| Mecanismo | Caso | Evidencia |
-|---|---|---|
-| REST | CRUD y movimientos | `openapi.yaml` |
-| WebSocket | `stock.low`, `movement.created` | `websocket-events.md` |
-| Webhook | Entrega de proveedor → movimiento IN | `webhook-supplier.md` |
-| GraphQL | `inventorySummary`, `updateMinStock` | `schema.graphql` |
-| gRPC | Valoración de inventario | `inventory.proto` |
-| SOAP | `GetExchangeRate` | `exchange-rate.wsdl` |
+| Mecanismo | Caso | Estado | Evidencia |
+|---|---|---|---|
+| REST | CRUD y movimientos | Hecho | [openapi.yaml](../api-contracts/openapi.yaml), `apps/web/tests/api-roles.test.ts` |
+| WebSocket | `stock.low`, `movement.created` | Pendiente (IP-39) | — |
+| Webhook | Entrega de proveedor → movimiento IN | Hecho | [webhook-supplier.md](../api-contracts/webhook-supplier.md), `apps/web/tests/e2e/webhook.spec.ts` |
+| GraphQL | `inventorySummary`, `updateMinStock` | Hecho | [schema.graphql](../api-contracts/schema.graphql), `apps/web/tests/graphql.test.ts` |
+| gRPC | Valoración de inventario | Hecho | [inventory.proto](../api-contracts/inventory.proto), `apps/grpc/tests/pricing.test.ts` |
+| SOAP | `GetExchangeRate` | Hecho | [exchange-rate.md](../api-contracts/exchange-rate.md), `apps/soap/tests/server.test.ts` |
 
 ## Unidad 4 — OWASP
 
-`MON-01..08` implementados y probados según `docs/security/owasp-matrix.md`; revisión de
-dependencias en `docs/security/vulnerability-review.md`.
+El detalle de cada control está en [owasp-matrix.md](../security/owasp-matrix.md). IP-45 hace la verificación final.
+
+| Control | Estado | Evidencia |
+|---|---|---|
+| MON-01 Validación en servidor | Hecho | `packages/schemas/tests/`, `apps/web/tests/api-roles.test.ts` |
+| MON-02 Autenticación | Pendiente (IP-37) | — |
+| MON-03 Autorización en servidor | Parcial: falta la sesión real (IP-37) | `apps/web/tests/api-roles.test.ts`, `apps/web/tests/e2e/access.spec.ts` |
+| MON-04 Inyección | Hecho en el código; falta la prueba (IP-45) | Prisma parametrizado, sin `$queryRawUnsafe` |
+| MON-05 Secretos | Hecho | `.env` en `.gitignore`, `.env.example` sin valores reales |
+| MON-06 Errores controlados | Hecho | `apps/web/tests/errors.test.ts` |
+| MON-07 CORS, CSRF y cookies | Parcial: la firma del webhook está hecha; faltan CORS y cookies (IP-45) | `apps/web/tests/unit/webhook-signature.test.ts` |
+| MON-08 Dependencias | Parcial: `pnpm audit` da 2 altas, por decidir (IP-46) | [vulnerability-review.md](../security/vulnerability-review.md) |
 
 ## Unidad 5 — UI/UX
 
-Wireframes y tokens en `docs/design/ui-ux.md`: mobile-first, modo oscuro persistente,
-microinteracciones, accesibilidad AA e interfaz por IA en `/products`
-(`docs/design/ai-interface.md`).
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Wireframes y tokens | Hecho | [ui-ux.md](../design/ui-ux.md) |
+| Mobile-first y modo oscuro persistente | Hecho | [accessibility-checklist.md](../design/accessibility-checklist.md) |
+| Microinteracciones y accesibilidad AA | Hecho en las pantallas que existen | [accessibility-checklist.md](../design/accessibility-checklist.md) |
+| Interfaz con IA en `/products` | Pendiente (IP-49) | — |
+
+## Entregables
+
+| Entregable | Estado | Dónde |
+|---|---|---|
+| README y `.env.example` | Hecho | [README.md](../../README.md), `.env.example` |
+| Aplicación desplegada | Pendiente (IP-50); se puede ejecutar en local | [README.md](../../README.md) |
+| Informe técnico | Borrador | [technical-report.md](../report/technical-report.md) |
+| Evidencias de pruebas | Parcial (IP-47, IP-52) | [test-evidence.md](../testing/test-evidence.md) |
 
 ## Fuera de alcance
 
