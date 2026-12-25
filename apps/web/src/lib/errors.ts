@@ -20,7 +20,8 @@ export function isPrismaError(error: unknown, code: "P2002" | "P2003" | "P2025")
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === code;
 }
 
-function toHttpError(error: unknown): HttpError {
+/** Any failure as a status and a safe message. REST and GraphQL share it. */
+export function toHttpError(error: unknown): HttpError {
   if (error instanceof HttpError) return error;
   if (error instanceof z.ZodError) {
     return new HttpError(400, "Validation failed", toFieldErrors(error));
