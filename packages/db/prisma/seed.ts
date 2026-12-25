@@ -33,6 +33,11 @@ async function main() {
     const operator = await tx.user.create({
       data: { email: "operator@inventory.example", name: "Demo Operator", passwordHash: operatorHash },
     });
+    // Author of the webhook movements (IP-40). Nobody can sign in with it: it is
+    // not active and "!" is not a bcrypt hash.
+    await tx.user.create({
+      data: { email: "webhook@inventory.example", name: "Supplier webhook", passwordHash: "!", active: false },
+    });
     await tx.category.createMany({ data: CATEGORIES.map((name) => ({ name })) });
     await tx.supplier.createMany({ data: SUPPLIERS });
     const categories = await tx.category.findMany();
