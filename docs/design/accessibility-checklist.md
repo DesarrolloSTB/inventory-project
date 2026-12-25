@@ -28,7 +28,7 @@ Lighthouse only finds part of the problems, so the results below matter too.
 | --- | --- | --- |
 | Contrast of the Delete button in dark mode | 3.82:1 | Passes 4.5:1 (solid red) |
 | 404 page without a `main` region | Default Next.js page | `not-found.tsx` |
-| Buttons, inputs and selects on phones | 28 to 32 px high | 44 px |
+| Buttons, inputs, selects and the "Low stock only" checkbox on phones | 16 to 32 px high | 44 px |
 | Network and 5xx errors showed the original text | "Failed to fetch" | Fixed text plus the request id |
 | Animations ignored the system setting | Always on | Off with `prefers-reduced-motion` |
 
@@ -49,6 +49,5 @@ Lighthouse only finds part of the problems, so the results below matter too.
 
 ## Pending
 
-- The "Low stock only" checkbox is still smaller than 44 px on phones. IP-33 moves it to another file, so it is fixed after that merge.
 - Not checked: a real screen reader and zoom at 200%.
 - Login, categories, suppliers and movements list do not exist yet. Repeat this review when they are ready.
