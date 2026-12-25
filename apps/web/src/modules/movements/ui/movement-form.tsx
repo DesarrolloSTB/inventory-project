@@ -2,12 +2,12 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, type Resolver } from "react-hook-form";
-import { MOVEMENT_TYPES, movementInputSchema, type MovementInput } from "@inventory/schemas";
+import { MOVEMENT_TYPES, movementInputSchema, type Movement, type MovementInput } from "@inventory/schemas";
 import { Button, Input, Label, cn, toast } from "@inventory/ui";
 import { FormField, FormRootError, fieldA11y } from "@/components/forms/form-field";
 import { OptionSelect, type Option } from "@/components/forms/option-select";
 import { applyServerErrors } from "@/lib/forms/server-errors";
-import { createMovement, type Movement } from "../api";
+import { useCreateMovement } from "./api";
 
 const FIELDS = ["productId", "type", "quantity", "reason"] as const;
 
@@ -32,8 +32,6 @@ const resolver: Resolver<MovementFormValues, unknown, MovementInput> = (values, 
 
 type MovementFormProps = {
   products: readonly Option[];
-  /** Sends the values to the API. Defaults to `createMovement`. */
-  submit?: (values: MovementInput) => Promise<Movement>;
   onSaved?: (movement: Movement) => void;
   /** Shows a Cancel button, e.g. to close the dialog. */
   onCancel?: () => void;
@@ -44,12 +42,8 @@ type MovementFormProps = {
  * reason. "Not enough stock" is a server rule (409) and is shown next to the
  * quantity.
  */
-export function MovementForm({
-  products,
-  submit = createMovement,
-  onSaved,
-  onCancel,
-}: MovementFormProps) {
+export function MovementForm({ products, onSaved, onCancel }: MovementFormProps) {
+  const create = useCreateMovement();
   const {
     register,
     control,
@@ -64,7 +58,7 @@ export function MovementForm({
 
   const onSubmit = handleSubmit(async (values) => {
     try {
-      const movement = await submit(values);
+      const movement = await create.mutateAsync(values);
       toast.success(
         `${movement.type === "IN" ? "Entry" : "Exit"} of ${movement.quantity} unit(s) registered`,
       );

@@ -1,14 +1,10 @@
 import type { Metadata } from "next";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@inventory/ui";
-import { productOptions } from "@/lib/mock-catalog";
-import { MovementForm } from "@/modules/movements";
+import { NewMovement } from "@/modules/movements";
 
 export const metadata: Metadata = { title: "New movement" };
 
-/**
- * S5 movement form (IP-31).
- * TODO(IP-38): load active products from the database instead of the mock catalog.
- */
+/** S5 movement form (IP-31), also in a dialog of /movements. */
 export default function NewMovementPage() {
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
@@ -19,7 +15,7 @@ export default function NewMovementPage() {
           <CardDescription>An OUT movement cannot leave the stock below zero.</CardDescription>
         </CardHeader>
         <CardContent>
-          <MovementForm products={productOptions()} />
+          <NewMovement />
         </CardContent>
       </Card>
     </div>

@@ -1,8 +1,8 @@
 /**
  * In-memory fixtures shaped like docs/api-contracts/openapi.yaml, so the screens
  * can be tried before the Route Handlers exist.
- * TODO(IP-38): delete this file when /api/products, /api/categories and
- * /api/movements are ready.
+ * Only the product screens still use them.
+ * TODO(IP-38): delete this file when those screens read /api/products.
  */
 
 import type { Category, Product } from "@inventory/schemas";
@@ -35,7 +35,7 @@ function fixture(
   return { ...values, active: true, createdAt: CREATED_AT, updatedAt: CREATED_AT };
 }
 
-/** Products with their current stock; OUT movements check against it. */
+/** Products with their current stock. */
 export const MOCK_PRODUCTS: Product[] = [
   fixture({
     id: "1a5b0c6d-7e8f-4a9b-8c0d-1e2f3a4b5c6d",
@@ -77,10 +77,6 @@ export const PRODUCTS_WITH_MOVEMENTS = new Set<string>([
   "1a5b0c6d-7e8f-4a9b-8c0d-1e2f3a4b5c6d",
   "2b6c1d7e-8f9a-4b0c-9d1e-2f3a4b5c6d7e",
 ]);
-
-export function productOptions(): Option[] {
-  return MOCK_PRODUCTS.map((p) => ({ value: p.id, label: `${p.sku} · ${p.name} (stock ${p.stock})` }));
-}
 
 export function delay(ms = 600) {
   return new Promise((resolve) => setTimeout(resolve, ms));
