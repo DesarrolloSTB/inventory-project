@@ -9,7 +9,7 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "e2e": "echo \"e2e: configured in IP-51\""
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@chakra-ui/react": "^3.38.0",
@@ -40,6 +40,7 @@
   "devDependencies": {
     "@inventory/eslint-config": "workspace:*",
     "@inventory/typescript-config": "workspace:*",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
