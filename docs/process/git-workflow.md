@@ -14,10 +14,6 @@ every member from the first code task (IP-17) until the final delivery.
 | `feature/IP-<n>-<slug>` | One branch per Jira task. | The task owner |
 | `fix/IP-<n>-<slug>` | A bug found after the task was merged. | Whoever fixes it |
 
-> **Sprint 1 note:** until the boilerplate (IP-17) is merged into `dev`, the team branches from
-> `init/boilerplate` and opens pull requests into `init/boilerplate`. After IP-17, `dev` is the
-> integration branch as described below.
-
 Rules:
 
 - Always branch from an up-to-date `dev`. Never branch from another feature branch.
