@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Skeleton } from "@inventory/ui";
-import { requireRole } from "@/lib/authz";
+import { requirePageUser } from "@/lib/authz";
 import { LowStockList, MovementsChart, SummaryCards } from "@/modules/dashboard";
 import { getInventorySummary, getLowStockProducts } from "@/modules/dashboard/server";
 
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Dashboard" };
 /** Runs on the server in every request (SSR, ADR-0007), so the numbers are always fresh. */
 async function Indicators() {
   await connection();
-  await requireRole("ADMIN", "OPERATOR");
+  await requirePageUser();
   const [summary, lowStock] = await Promise.all([getInventorySummary(), getLowStockProducts()]);
 
   return (

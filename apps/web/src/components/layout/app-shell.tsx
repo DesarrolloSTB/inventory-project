@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { LogOutIcon, MenuIcon } from "lucide-react";
 import {
   Button,
-  buttonVariants,
   cn,
   Sheet,
   SheetContent,
@@ -14,6 +13,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@inventory/ui";
+import { signOutAction } from "@/modules/auth";
 import { useUiStore } from "@/stores/ui-store";
 import {
   getNavItemsForRole,
@@ -76,17 +76,16 @@ function UserBlock({ user }: { user: ShellUser }) {
         </span>
         <span> · {user.role}</span>
       </p>
-      {/* TODO(IP-32): replace with the Auth.js signOut server action. */}
-      <Link
-        href="/login"
-        className={cn(
-          buttonVariants({ variant: "ghost" }),
-          "min-h-11 w-full border border-sidebar-border text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring lg:min-h-9",
-        )}
-      >
-        <LogOutIcon aria-hidden="true" />
-        Sign out
-      </Link>
+      <form action={signOutAction}>
+        <Button
+          type="submit"
+          variant="ghost"
+          className="min-h-11 w-full border border-sidebar-border text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring lg:min-h-9"
+        >
+          <LogOutIcon aria-hidden="true" />
+          Sign out
+        </Button>
+      </form>
     </div>
   );
 }
