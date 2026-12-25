@@ -110,7 +110,8 @@ If two people sell the last unit at the same time, the database runs one `UPDATE
 ## 7. Security
 
 - Every endpoint validates its input with Zod, and the body cannot have unknown fields.
-- Every private endpoint calls `requireRole`. Until the sign-in exists it answers 401 to everybody, so nothing private is open.
+- Every private endpoint calls `requireRole`. It reads the role from the database in every request, so a change of role or a deactivation works at once.
+- The sign-in uses bcrypt, gives the same message for any wrong data and blocks an email for the rest of the minute after 5 attempts. The session is an HttpOnly cookie, and writes from another origin are rejected.
 - The queries are parameterized (Prisma), also the two SQL queries of the dashboard.
 - An unexpected error answers a general message and a `requestId`. The detail stays in the server log.
 - The webhook checks an HMAC-SHA256 signature and a time limit of 5 minutes. A repeated event does not add stock twice.
@@ -123,13 +124,12 @@ CI runs lint, typecheck, unit tests and build in every pull request. The results
 
 | Work | Task |
 | --- | --- |
-| Sign-in, sign-out and user management | IP-37 |
-| Product and movement screens with the real API | IP-38, after IP-37 |
+| Product and movement screens with the real API | IP-38 |
 | WebSocket alerts and live dashboard | IP-39, IP-48 |
 | `/about`, `/catalog` and `/catalog-static` | IP-44 |
 | Verification of the OWASP controls, CORS | IP-45 |
 | Decision about the 2 high advisories of `pnpm audit` | IP-46 |
-| E2e tests with a session | IP-47 |
+| E2e test of a stock movement | IP-47 |
 | AI search | IP-49 |
 | Deployment and public URL | IP-50 |
 | Category and supplier screens, movement history | IP-54 |
@@ -141,5 +141,5 @@ These are our conclusions so far. We review them when the pending work is finish
 1. **The database protects the stock.** The check is inside the `UPDATE`, so it also works when two requests arrive together. A check only in the browser or before the `UPDATE` would fail.
 2. **Sharing the Zod schemas saved work.** The form, the REST API, GraphQL and the webhook use the same rules.
 3. **Writing the contracts first let us work in parallel.** The screens were built with sample data in the format of `openapi.yaml` before the API existed.
-4. **The sign-in should have been done earlier.** Many tasks depend on it, and now they wait to be closed.
+4. **The sign-in should have been done earlier.** Many tasks depended on it and had to wait to be closed.
 5. **REST is enough for most of the app.** GraphQL, gRPC and SOAP are useful in specific cases, but each one adds a contract and more code to maintain.

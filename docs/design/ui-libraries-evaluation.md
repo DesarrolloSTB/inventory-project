@@ -40,7 +40,7 @@ We keep **shadcn/ui** for the app: it is the smallest and it uses our tokens dir
 ## Data of the demos
 
 - `/lab/chakra` reads `GET /api/public/products`. This endpoint does not send the minimum stock (ADR-0007), so the demo marks products with 5 units or fewer.
-- `/lab/mui` reads `GET /api/suppliers`, which is private. Until the login of IP-37 is ready, the API answers 401 and the page says that the list is private. The page needs no change after IP-37.
+- `/lab/mui` reads `GET /api/suppliers`, which is private. Without a session the API answers 401 and the page says that the list is private; after signing in (IP-37) it shows the suppliers.
 
 ## How it was measured
 
