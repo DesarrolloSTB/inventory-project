@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { PencilIcon, PlusIcon, RefreshCwIcon, Trash2Icon } from "lucide-react";
 import {
   Button,
@@ -9,12 +9,6 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Skeleton,
   Table,
   TableBody,
@@ -31,6 +25,7 @@ import { canManageProducts, useCurrentUser } from "@/components/layout/current-u
 import { ApiError } from "@/lib/api-client";
 import { errorMessage } from "@/lib/error-message";
 import { MOCK_SUPPLIERS } from "@/lib/mock-catalog";
+import { useProductFiltersStore } from "@/stores/product-filters-store";
 import {
   useCategories,
   useCreateProduct,
@@ -40,13 +35,11 @@ import {
   type Product,
   type ProductListParams,
 } from "../api";
+import { FiltersBar } from "./filters-bar";
+import { Pagination } from "./pagination";
 import { ProductForm } from "./product-form";
 
 const PAGE_SIZE = 20;
-const ALL_CATEGORIES = "__all__";
-
-type Filters = Required<Pick<ProductListParams, "q" | "categoryId" | "lowStock">>;
-const NO_FILTERS: Filters = { q: "", categoryId: "", lowStock: false };
 
 /** The form edits only the input fields; stock changes only with movements. */
 function toFormValues(product: Product): ProductInput {
@@ -77,17 +70,21 @@ export function ProductsView() {
   const user = useCurrentUser();
   const isAdmin = canManageProducts(user.role);
 
-  // TODO(IP-33): move the filters to inventory-filters-store (ADR-0005).
-  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
-  const [page, setPage] = useState(1);
+  const q = useProductFiltersStore((s) => s.q);
+  const categoryId = useProductFiltersStore((s) => s.categoryId);
+  const lowStock = useProductFiltersStore((s) => s.lowStock);
+  const page = useProductFiltersStore((s) => s.page);
+  const setPage = useProductFiltersStore((s) => s.setPage);
+  const resetFilters = useProductFiltersStore((s) => s.resetFilters);
+
   const params: ProductListParams = {
     page,
     pageSize: PAGE_SIZE,
-    ...(filters.q.trim() ? { q: filters.q.trim() } : {}),
-    ...(filters.categoryId ? { categoryId: filters.categoryId } : {}),
-    ...(filters.lowStock ? { lowStock: true } : {}),
+    ...(q.trim() ? { q: q.trim() } : {}),
+    ...(categoryId ? { categoryId } : {}),
+    ...(lowStock ? { lowStock: true } : {}),
   };
-  const hasFilters = Boolean(filters.q.trim() || filters.categoryId || filters.lowStock);
+  const hasFilters = Boolean(q.trim() || categoryId || lowStock);
 
   const products = useProducts(params);
   const categories = useCategories();
@@ -105,11 +102,6 @@ export function ProductsView() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
   const [deleting, setDeleting] = useState<Product | null>(null);
-
-  function updateFilters(next: Partial<Filters>) {
-    setFilters((current) => ({ ...current, ...next }));
-    setPage(1);
-  }
 
   function openCreate() {
     setEditing(null);
@@ -140,8 +132,12 @@ export function ProductsView() {
   const items = data?.items ?? [];
   const total = data?.total ?? 0;
   const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const firstShown = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
-  const lastShown = Math.min(page * PAGE_SIZE, total);
+
+  useEffect(() => {
+    if (data && !products.isPlaceholderData && page > lastPage) {
+      setPage(lastPage);
+    }
+  }, [data, products.isPlaceholderData, page, lastPage, setPage]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -164,50 +160,11 @@ export function ProductsView() {
       </div>
 
       {/* Filters (RF-05) */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <Input
-          type="search"
-          aria-label="Search name or SKU"
-          placeholder="Search name or SKU"
-          value={filters.q}
-          onChange={(event) => updateFilters({ q: event.target.value })}
-          className="sm:max-w-xs"
-        />
-        <Select
-          items={[{ value: ALL_CATEGORIES, label: "All categories" }, ...categoryOptions]}
-          value={filters.categoryId || ALL_CATEGORIES}
-          onValueChange={(value) =>
-            updateFilters({ categoryId: !value || value === ALL_CATEGORIES ? "" : String(value) })
-          }
-          disabled={categories.isPending}
-        >
-          <SelectTrigger aria-label="Category" className="sm:w-48">
-            <SelectValue placeholder="All categories" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL_CATEGORIES}>All categories</SelectItem>
-            {categoryOptions.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            className="size-4 accent-primary"
-            checked={filters.lowStock}
-            onChange={(event) => updateFilters({ lowStock: event.target.checked })}
-          />
-          Low stock only
-        </label>
-        {products.isFetching && !products.isPending ? (
-          <span role="status" className="text-xs text-muted-foreground sm:ml-auto">
-            Updating...
-          </span>
-        ) : null}
-      </div>
+      <FiltersBar
+        categories={categoryOptions}
+        categoriesLoading={categories.isPending}
+        isFetching={products.isFetching && !products.isPending}
+      />
 
       {products.isPending ? (
         <ProductsSkeleton />
@@ -226,7 +183,7 @@ export function ProductsView() {
       ) : items.length === 0 ? (
         <EmptyState title={hasFilters ? "No products match your filters" : "There are no products yet"}>
           {hasFilters ? (
-            <Button variant="outline" onClick={() => updateFilters(NO_FILTERS)}>
+            <Button variant="outline" onClick={resetFilters}>
               Clear filters
             </Button>
           ) : isAdmin ? (
@@ -302,29 +259,7 @@ export function ProductsView() {
             </Table>
           </div>
 
-          <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
-            <span>
-              Showing {firstShown}-{lastShown} of {total}
-            </span>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => p - 1)}
-              >
-                Prev
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page >= lastPage}
-                onClick={() => setPage((p) => p + 1)}
-              >
-                Next
-              </Button>
-            </div>
-          </div>
+          <Pagination total={total} pageSize={PAGE_SIZE} />
         </>
       )}
 
