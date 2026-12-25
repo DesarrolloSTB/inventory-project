@@ -66,3 +66,20 @@ Content-Type: application/json
 Cookie: authjs.session-token={{session}}
 
 { "productId": "{{productId}}", "type": "OUT", "quantity": 2, "reason": "Sale" }
+
+### GraphQL: dashboard summary (ADMIN or OPERATOR). Contract: schema.graphql
+POST {{host}}/api/graphql
+Content-Type: application/json
+Cookie: authjs.session-token={{session}}
+
+{ "query": "{ inventorySummary { activeProducts inventoryValue lowStockProducts movements { date incoming outgoing } } }" }
+
+### GraphQL: change the minimum stock (ADMIN). OPERATOR gets the code FORBIDDEN
+POST {{host}}/api/graphql
+Content-Type: application/json
+Cookie: authjs.session-token={{session}}
+
+{
+  "query": "mutation ($id: ID!, $min: Int!) { updateMinStock(productId: $id, minStock: $min) { sku stock minStock } }",
+  "variables": { "id": "{{productId}}", "min": 5 }
+}
