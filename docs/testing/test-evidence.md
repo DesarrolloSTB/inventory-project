@@ -10,14 +10,14 @@ pnpm db:up && pnpm db:migrate && pnpm db:seed
 pnpm e2e                # Playwright: starts the web app if it is not running
 ```
 
-The e2e tests use the seeded database of `.env`. Each run adds one delivery of 2 units to `SKU-001`.
+The e2e tests use the seeded database of `.env`. Each run adds one delivery of 2 units to `SKU-001` and two movements of `SKU-010` that leave its stock the same.
 
 ## Results (2026-12-25, local)
 
 | Command | Result |
 | --- | --- |
-| `pnpm test` | 160 passed: web 88, schemas 56, soap 10, grpc 6 |
-| `pnpm e2e` | 9 passed, PostgreSQL 16 with the seed |
+| `pnpm test` | 161 passed: web 89, schemas 56, soap 10, grpc 6 |
+| `pnpm e2e` | 15 passed, PostgreSQL 16 with the seed |
 
 ## What the tests prove
 
@@ -32,12 +32,10 @@ The e2e tests use the seeded database of `.env`. Each run adds one delivery of 2
 | Private pages go to the login; writes from another origin answer 403 (MON-07) | `apps/web/tests/unit/proxy.test.ts` | Unit |
 | Sign-in, sign-out and permissions of each role (RF-01, RF-02) | `apps/web/tests/e2e/auth.spec.ts` | E2E |
 | Errors without stack or SQL (RF-10, MON-06) | `apps/web/tests/errors.test.ts` | Unit |
+| Create, edit and delete categories and suppliers; 409 with products; OPERATOR has no actions (RF-02, RF-03) | `apps/web/tests/e2e/crud.spec.ts` | E2E |
+| Movements appear in the history and change the stock; an OUT larger than the stock changes nothing (RF-03) | `apps/web/tests/e2e/crud.spec.ts` | E2E |
 | Private endpoints answer 401 without a session (MON-03) | `apps/web/tests/e2e/access.spec.ts` | E2E |
 | The public catalog shows only public fields (ADR-0007) | `apps/web/tests/e2e/access.spec.ts` | E2E |
 | A delivery adds stock once; changed body 401; other supplier 403 | `apps/web/tests/e2e/webhook.spec.ts` | E2E |
 
 The negative stock test was checked by removing the rule from the code: the test failed.
-
-## Pending
-
-- E2E: an OUT movement lowers the stock.

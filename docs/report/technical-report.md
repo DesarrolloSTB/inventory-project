@@ -124,15 +124,13 @@ CI runs lint, typecheck, unit tests and build in every pull request. The results
 
 | Work | Task |
 | --- | --- |
-| Product and movement screens with the real API | IP-38 |
+| Product screens with the real API | IP-38 |
 | WebSocket alerts and live dashboard | IP-39, IP-48 |
 | `/about`, `/catalog` and `/catalog-static` | IP-44 |
 | Verification of the OWASP controls, CORS | IP-45 |
 | Decision about the 2 high advisories of `pnpm audit` | IP-46 |
-| E2e test of a stock movement | IP-47 |
 | AI search | IP-49 |
 | Deployment and public URL | IP-50 |
-| Category and supplier screens, movement history | IP-54 |
 
 ## 10. Conclusions
 

@@ -229,7 +229,7 @@ Mobile                               Desktop
 New / Edit: small dialog with one field "Name *" and [Cancel] [Save].
 ```
 
-- OPERATOR sees the list without buttons. Delete of a category with products shows the 409 message.
+- OPERATOR sees the list without buttons. Delete of a category with products shows the 409 message inside the dialog. Suppliers work the same way.
 
 ### S7. Suppliers `/suppliers` (form with Formik)
 
@@ -243,7 +243,7 @@ Mobile                               Desktop
 | | [Edit] [Delete]            | |   +-----------------------------------------------+
 | +----------------------------+ |
 +--------------------------------+
-Form: Name *, Email, Phone, [Cancel] [Save supplier]
+Form: Name *, RUC, Email, Phone, [Cancel] [Save supplier]
 ```
 
 ### S8. Users `/users` (ADMIN only)
