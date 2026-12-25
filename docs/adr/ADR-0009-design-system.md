@@ -54,7 +54,7 @@ visible focus ring, full keyboard use, and messages that do not rely on color on
 - Each library's provider lives **only** in its own `src/app/lab/<library>/layout.tsx`. The rest of
   the app never imports Chakra or MUI.
 - Both demos use real data from the API.
-- IP-34 writes `docs/design/ui-libraries-evaluation.md`: shadcn/ui vs Chakra vs MUI in one short table
+- IP-34 writes [`docs/design/ui-libraries-evaluation.md`](../design/ui-libraries-evaluation.md): shadcn/ui vs Chakra vs MUI in one short table
   (customization with our tokens, accessibility, bundle size, effort).
 
 ## Alternatives considered
@@ -74,7 +74,7 @@ visible focus ring, full keyboard use, and messages that do not rely on color on
 - Positive: Chakra and MUI are still shown and evaluated, as the course asks, without affecting the core.
 - Negative: shadcn/ui components are copied, so updates are manual (acceptable for a short project).
 - Negative: Chakra and MUI add weight, but only to the `/lab/*` routes.
-- Review check: an import of `@chakra-ui/*` or `@mui/*` outside `src/app/lab/` is rejected.
+- Review check: an import of `@chakra-ui/*` or `@mui/*` outside `src/app/lab/` is rejected. ESLint checks it since IP-34 (`apps/web/eslint.config.mjs`).
 
 ## Checklist
 

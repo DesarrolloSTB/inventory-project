@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ApiError, sendJson } from "../src/lib/api-client";
+import { ApiError, getJson, sendJson } from "../src/lib/api-client";
 
 function fakeFetch(status: number, body: unknown): typeof fetch {
   return async () =>
@@ -31,5 +31,19 @@ describe("sendJson", () => {
     await expect(
       sendJson("/api/x", {}, { fetchFn: fakeFetch(500, "<html>oops</html>") }),
     ).rejects.toMatchObject({ status: 500, message: "Request failed with status 500" });
+  });
+});
+
+describe("getJson", () => {
+  it("returns the JSON body on success", async () => {
+    expect(await getJson("/api/x", fakeFetch(200, { items: [] }))).toEqual({ items: [] });
+  });
+
+  it("throws ApiError with the message of the server", async () => {
+    const body = { error: "Sign in to continue", requestId: "r1" };
+    await expect(getJson("/api/x", fakeFetch(401, body))).rejects.toMatchObject({
+      status: 401,
+      message: "Sign in to continue",
+    });
   });
 });

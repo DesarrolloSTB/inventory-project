@@ -12,10 +12,16 @@
     "e2e": "echo \"e2e: configured in IP-51\""
   },
   "dependencies": {
+    "@chakra-ui/react": "^3.38.0",
+    "@emotion/cache": "^11.14.0",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
     "@hookform/resolvers": "^7.0.22",
     "@inventory/db": "workspace:*",
     "@inventory/schemas": "workspace:*",
     "@inventory/ui": "workspace:*",
+    "@mui/material": "^9.6.0",
+    "@mui/material-nextjs": "^9.6.0",
     "@tanstack/react-query": "^5.108.7",
     "formik": "^2.4.9",
     "graphql": "^16.15.0",
