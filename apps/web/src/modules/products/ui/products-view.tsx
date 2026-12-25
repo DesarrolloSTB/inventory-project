@@ -25,13 +25,13 @@ import { EmptyState } from "@/components/feedback/empty-state";
 import { canManageProducts, useCurrentUser } from "@/components/layout/current-user";
 import { ApiError } from "@/lib/api-client";
 import { errorMessage } from "@/lib/error-message";
-import { MOCK_SUPPLIERS } from "@/lib/mock-catalog";
 import { useProductFiltersStore } from "@/stores/product-filters-store";
 import {
   useCategories,
   useCreateProduct,
   useDeleteProduct,
   useProducts,
+  useSuppliers,
   useUpdateProduct,
   type Product,
   type ProductListParams,
@@ -82,10 +82,15 @@ export function ProductsView() {
 
   const products = useProducts(params);
   const categories = useCategories();
+  const suppliers = useSuppliers();
 
   const categoryOptions = useMemo(
     () => (categories.data?.items ?? []).map((c) => ({ value: c.id, label: c.name })),
     [categories.data],
+  );
+  const supplierOptions = useMemo(
+    () => (suppliers.data?.items ?? []).map((s) => ({ value: s.id, label: s.name })),
+    [suppliers.data],
   );
   const categoryName = (id: string) => categories.data?.items.find((c) => c.id === id)?.name ?? "—";
 
@@ -281,8 +286,7 @@ export function ProductsView() {
             <ProductForm
               key={editing?.id ?? "new"}
               categories={categoryOptions}
-              // TODO(IP-38): load suppliers with a ["suppliers"] query.
-              suppliers={MOCK_SUPPLIERS}
+              suppliers={supplierOptions}
               defaultValues={editing ? toFormValues(editing) : undefined}
               submit={
                 editing

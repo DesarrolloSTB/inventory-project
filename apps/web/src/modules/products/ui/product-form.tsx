@@ -7,7 +7,7 @@ import { Button, Input, toast } from "@inventory/ui";
 import { FormField, FormRootError, fieldA11y } from "@/components/forms/form-field";
 import { OptionSelect, type Option } from "@/components/forms/option-select";
 import { applyServerErrors } from "@/lib/forms/server-errors";
-import { createProduct, type Product } from "../api";
+import { useCreateProduct, type Product } from "../api";
 
 const FIELDS = ["sku", "name", "price", "minStock", "categoryId", "supplierId"] as const;
 
@@ -25,7 +25,7 @@ type ProductFormProps = {
   suppliers: readonly Option[];
   /** Values of the product being edited; empty for a new product. */
   defaultValues?: Partial<ProductInput>;
-  /** Sends the values to the API. Defaults to `createProduct`. */
+  /** Sends the values to the API. Creates a product by default. */
   submit?: (values: ProductInput) => Promise<Product>;
   submitLabel?: string;
   onSaved?: (product: Product) => void;
@@ -42,11 +42,12 @@ export function ProductForm({
   categories,
   suppliers,
   defaultValues,
-  submit = createProduct,
+  submit,
   submitLabel = "Save product",
   onSaved,
   onCancel,
 }: ProductFormProps) {
+  const createMutation = useCreateProduct();
   const {
     register,
     control,
@@ -61,7 +62,7 @@ export function ProductForm({
 
   const onSubmit = handleSubmit(async (values) => {
     try {
-      const product = await submit(values);
+      const product = await (submit ?? createMutation.mutateAsync)(values);
       toast.success(`Product ${product.sku} saved`);
       reset(defaultValues ? values : EMPTY);
       onSaved?.(product);

@@ -50,6 +50,15 @@ export async function listPublicProducts(page: PageQuery) {
   return { items: items.map(withPrice), ...page, total };
 }
 
+/** Active products to choose from in the movement form. */
+export function listProductOptions() {
+  return prisma.product.findMany({
+    where: { active: true },
+    select: { id: true, sku: true, name: true, stock: true },
+    orderBy: { sku: "asc" },
+  });
+}
+
 export async function getProduct(id: string) {
   return withPrice(await prisma.product.findUniqueOrThrow({ where: { id } }));
 }
