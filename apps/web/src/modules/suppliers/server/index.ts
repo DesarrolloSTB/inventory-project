@@ -3,6 +3,8 @@ import type { PageQuery, SupplierInput, SupplierPatch } from "@inventory/schemas
 import { HttpError, isPrismaError } from "@/lib/errors";
 import { pageArgs } from "@/lib/paginate";
 
+export { receiveDelivery } from "./deliveries";
+
 export async function listSuppliers(page: PageQuery) {
   const [items, total] = await prisma.$transaction([
     // Two suppliers can share a name, so the id keeps the pages stable.

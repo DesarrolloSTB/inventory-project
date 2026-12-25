@@ -19,8 +19,9 @@ export function getMovement(id: string) {
  * Changes the stock and saves the movement in one transaction ("Atomic stock
  * rule" in docs/architecture/data-model.md). The stock is checked inside the
  * UPDATE, so two exits at the same time cannot leave it negative.
+ * `externalId` is the event of a webhook; a repeated one fails and changes nothing.
  */
-export function createMovement(input: MovementInput, userId: string) {
+export function createMovement(input: MovementInput, userId: string, externalId?: string) {
   const { productId, type, quantity } = input;
   return prisma.$transaction(async (tx) => {
     const { count } = await tx.product.updateMany({
@@ -41,6 +42,6 @@ export function createMovement(input: MovementInput, userId: string) {
       if (type === "IN") throw new HttpError(409, "The stock would be too large");
       throw new HttpError(409, `Not enough stock: ${product.stock} available`);
     }
-    return tx.movement.create({ data: { ...input, userId } });
+    return tx.movement.create({ data: { ...input, userId, externalId } });
   });
 }

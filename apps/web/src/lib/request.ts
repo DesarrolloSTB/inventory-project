@@ -1,12 +1,20 @@
 import { z } from "zod";
 import { HttpError } from "./errors";
 
-/** Reads and validates the JSON body (MON-01). `route()` answers 400 when it fails. */
-export async function readBody<T extends z.ZodType>(request: Request, schema: T): Promise<z.output<T>> {
-  const body: unknown = await request.json().catch(() => {
+/** Validates a JSON text (MON-01). `route()` answers 400 when it fails. */
+export function parseJson<T extends z.ZodType>(text: string, schema: T): z.output<T> {
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
     throw new HttpError(400, "The body is not valid JSON");
-  });
+  }
   return schema.parse(body);
+}
+
+/** Reads and validates the JSON body. */
+export async function readBody<T extends z.ZodType>(request: Request, schema: T): Promise<z.output<T>> {
+  return parseJson(await request.text(), schema);
 }
 
 /** Reads and validates the query string. */
