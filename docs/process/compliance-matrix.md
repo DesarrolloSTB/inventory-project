@@ -17,10 +17,10 @@ funcionan con sesión real.
 |---|---|---|---|---|
 | RF-01 Login/logout | Hecho | Auth.js Credentials, sesión httpOnly | `apps/web/src/auth.ts`, `apps/web/src/app/login`, `apps/web/src/proxy.ts` | `apps/web/tests/e2e/auth.spec.ts`, `apps/web/tests/unit/login.test.ts` |
 | RF-02 Roles | Hecho | `ADMIN` y `OPERATOR`; `requireRole()` en cada handler; gestión de usuarios en `/users` | `apps/web/src/lib/authz.ts`, `apps/web/src/app/api/**` | `apps/web/tests/e2e/auth.spec.ts`, `apps/web/tests/unit/authz.test.ts`, `apps/web/tests/api-roles.test.ts`, `apps/web/tests/graphql.test.ts` |
-| RF-03 CRUD + movimientos | Parcial: la API está hecha; las pantallas de producto y movimiento usan datos de ejemplo y faltan las de categorías y proveedores (IP-54) | Category, Supplier, Product y Movement | `apps/web/src/app/api/*`, `apps/web/src/modules/*/server` | [inventory.http](../api-contracts/inventory.http), `apps/web/tests/unit/movement-service.test.ts` |
+| RF-03 CRUD + movimientos | Parcial: la API está hecha, y las pantallas de productos, movimiento nuevo y proveedor nuevo la usan; faltan las listas de categorías, proveedores y movimientos (IP-54) | Category, Supplier, Product y Movement | `apps/web/src/app/api/*`, `apps/web/src/modules/*/server` | `apps/web/tests/e2e/inventory.spec.ts`, [inventory.http](../api-contracts/inventory.http), `apps/web/tests/unit/movement-service.test.ts` |
 | RF-04 Validación | Hecho | Zod + RHF / Formik, errores por campo y toast | `packages/schemas`, `apps/web/src/modules/*/ui` | `packages/schemas/tests/`, `apps/web/tests/zod-formik.test.ts` |
-| RF-05 Búsqueda/filtros | Parcial: la API está hecha; `/products` usa datos de ejemplo | `q`, categoría, stock bajo y paginación | `apps/web/src/app/api/products/route.ts`, `apps/web/src/modules/products/ui` | `packages/schemas/tests/list-query.test.ts`, `apps/web/tests/product-filters-store.test.ts` |
-| RF-06 Dashboard | Parcial: falta la actualización en vivo (IP-39) | Totales, valor, stock bajo, 7 días | `apps/web/src/app/(dashboard)/dashboard/page.tsx`, `apps/web/src/modules/dashboard` | `apps/web/tests/dashboard.test.tsx` |
+| RF-05 Búsqueda/filtros | Hecho | `q`, categoría, stock bajo y paginación | `apps/web/src/app/api/products/route.ts`, `apps/web/src/modules/products/ui` | `apps/web/tests/e2e/inventory.spec.ts`, `packages/schemas/tests/list-query.test.ts`, `apps/web/tests/product-filters-store.test.ts` |
+| RF-06 Dashboard | Parcial: falta la actualización en vivo (IP-39) | Totales, valor, stock bajo, 7 días | `apps/web/src/app/(dashboard)/dashboard/page.tsx`, `apps/web/src/modules/dashboard` | `apps/web/tests/e2e/inventory.spec.ts`, `apps/web/tests/dashboard.test.tsx` |
 | RF-07 API + realtime | Parcial: falta WebSocket (IP-39) | REST, GraphQL, webhook, gRPC, SOAP, WS | `apps/web/src/app/api/*`, `apps/realtime`, `apps/grpc`, `apps/soap` | Tabla de la Unidad 3 |
 | RF-08 Responsive | Parcial: faltan las pantallas que aún no existen | Tailwind mobile-first | `packages/ui`, `apps/web/src/app` | [accessibility-checklist.md](../design/accessibility-checklist.md) (360, 768 y 1440 px) |
 | RF-09 Persistencia | Hecho | PostgreSQL + Prisma, migración y seed | `packages/db` | `packages/db/prisma/migrations`, `pnpm db:migrate && pnpm db:seed` |
@@ -30,11 +30,11 @@ funcionan con sesión real.
 
 | Tecnología | Estado | Dónde | Evidencia |
 |---|---|---|---|
-| TanStack Query | Hecho, con datos de ejemplo hasta conectar la API | `/products`: queries de productos y categorías, y mutations con invalidación (`apps/web/src/modules/products/api.ts`) | `apps/web/tests/products-query.test.ts` |
+| TanStack Query | Hecho | `/products`: queries de productos, categorías y proveedores, y mutations con invalidación (`apps/web/src/modules/products/api.ts`) | `apps/web/tests/products-query.test.ts` |
 | Tailwind CSS | Hecho | Estilos globales, tokens y componentes (`packages/ui`) | `apps/web/src/app/globals.css` |
 | Zustand | Hecho | Filtros de productos y preferencia de tema (`apps/web/src/stores`) | `apps/web/tests/product-filters-store.test.ts` |
 | React Hook Form | Hecho | Formularios de Producto y Movimiento (`apps/web/src/modules/*/ui`) | `/products/new`, `/movements/new` |
-| Formik | Hecho | Formulario de Proveedor (`apps/web/src/modules/suppliers/ui`) | `/suppliers/new`, [forms-comparison.md](../design/forms-comparison.md) |
+| Formik | Hecho | Formulario de Proveedor (`apps/web/src/modules/suppliers/ui`) | `apps/web/tests/e2e/inventory.spec.ts`, [forms-comparison.md](../design/forms-comparison.md) |
 | Chakra UI | Hecho | Demo aislada en `/lab/chakra` (`apps/web/src/app/lab/chakra`) | [ui-libraries-evaluation.md](../design/ui-libraries-evaluation.md) |
 | Material UI | Hecho; la tabla de proveedores pide iniciar sesión | Demo aislada en `/lab/mui` (`apps/web/src/app/lab/mui`) | [ui-libraries-evaluation.md](../design/ui-libraries-evaluation.md) |
 
@@ -55,7 +55,7 @@ funcionan con sesión real.
 | REST | CRUD y movimientos | Hecho | [openapi.yaml](../api-contracts/openapi.yaml), `apps/web/tests/api-roles.test.ts` |
 | WebSocket | `stock.low`, `movement.created` | Pendiente (IP-39) | — |
 | Webhook | Entrega de proveedor → movimiento IN | Hecho | [webhook-supplier.md](../api-contracts/webhook-supplier.md), `apps/web/tests/e2e/webhook.spec.ts` |
-| GraphQL | `inventorySummary`, `updateMinStock` | Hecho | [schema.graphql](../api-contracts/schema.graphql), `apps/web/tests/graphql.test.ts` |
+| GraphQL | `inventorySummary`, `updateMinStock` | Hecho | [schema.graphql](../api-contracts/schema.graphql), `apps/web/tests/graphql.test.ts`, `apps/web/tests/e2e/inventory.spec.ts` |
 | gRPC | Valoración de inventario | Hecho | [inventory.proto](../api-contracts/inventory.proto), `apps/grpc/tests/pricing.test.ts` |
 | SOAP | `GetExchangeRate` | Hecho | [exchange-rate.md](../api-contracts/exchange-rate.md), `apps/soap/tests/server.test.ts` |
 
@@ -90,7 +90,7 @@ El detalle de cada control está en [owasp-matrix.md](../security/owasp-matrix.m
 | README y `.env.example` | Hecho | [README.md](../../README.md), `.env.example` |
 | Aplicación desplegada | Pendiente (IP-50); se puede ejecutar en local | [README.md](../../README.md) |
 | Informe técnico | Borrador | [technical-report.md](../report/technical-report.md) |
-| Evidencias de pruebas | Parcial (IP-47, IP-52) | [test-evidence.md](../testing/test-evidence.md) |
+| Evidencias de pruebas | Parcial (IP-52) | [test-evidence.md](../testing/test-evidence.md) |
 
 ## Fuera de alcance
 

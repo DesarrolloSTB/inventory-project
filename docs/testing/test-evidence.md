@@ -7,17 +7,18 @@
 ```bash
 pnpm test               # Vitest: no database needed, also runs in CI
 pnpm db:up && pnpm db:migrate && pnpm db:seed
+pnpm --filter @inventory/web exec playwright install chromium   # only the first time
 pnpm e2e                # Playwright: starts the web app if it is not running
 ```
 
-The e2e tests use the seeded database of `.env`. Each run adds one delivery of 2 units to `SKU-001`.
+The e2e tests use the seeded database of `.env`. Each run adds one delivery of 2 units to `SKU-001`, and one OUT and one IN of 1 unit to `SKU-003`.
 
 ## Results (2026-12-25, local)
 
 | Command | Result |
 | --- | --- |
-| `pnpm test` | 160 passed: web 88, schemas 56, soap 10, grpc 6 |
-| `pnpm e2e` | 9 passed, PostgreSQL 16 with the seed |
+| `pnpm test` | 152 passed: web 80, schemas 56, soap 10, grpc 6 |
+| `pnpm e2e` | 12 passed, PostgreSQL 16 with the seed |
 
 ## What the tests prove
 
@@ -31,13 +32,12 @@ The e2e tests use the seeded database of `.env`. Each run adds one delivery of 2
 | 401 and 403 with the current role of the database (RF-02, MON-03) | `apps/web/tests/unit/authz.test.ts` | Unit |
 | Private pages go to the login; writes from another origin answer 403 (MON-07) | `apps/web/tests/unit/proxy.test.ts` | Unit |
 | Sign-in, sign-out and permissions of each role (RF-01, RF-02) | `apps/web/tests/e2e/auth.spec.ts` | E2E |
+| ADMIN creates a supplier and a product, then searches, edits and deletes the product (RF-03, RF-04, RF-05) | `apps/web/tests/e2e/inventory.spec.ts` | E2E |
+| An OUT movement lowers the stock and the dashboard value; a larger one is rejected (RF-03, RF-06) | `apps/web/tests/e2e/inventory.spec.ts` | E2E |
+| GraphQL: both roles read, only ADMIN changes the minimum stock (RF-02) | `apps/web/tests/e2e/inventory.spec.ts` | E2E |
 | Errors without stack or SQL (RF-10, MON-06) | `apps/web/tests/errors.test.ts` | Unit |
 | Private endpoints answer 401 without a session (MON-03) | `apps/web/tests/e2e/access.spec.ts` | E2E |
 | The public catalog shows only public fields (ADR-0007) | `apps/web/tests/e2e/access.spec.ts` | E2E |
 | A delivery adds stock once; changed body 401; other supplier 403 | `apps/web/tests/e2e/webhook.spec.ts` | E2E |
 
 The negative stock test was checked by removing the rule from the code: the test failed.
-
-## Pending
-
-- E2E: an OUT movement lowers the stock.
