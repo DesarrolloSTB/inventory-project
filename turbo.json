@@ -8,6 +8,7 @@
         "DATABASE_URL",
         "AUTH_SECRET",
         "REALTIME_URL",
+        "SOAP_URL",
         "SUPPLIER_WEBHOOK_SECRET",
         "SUPPLIER_WEBHOOK_SUPPLIER_ID",
         "SUPPLIER_WEBHOOK_USER_EMAIL",

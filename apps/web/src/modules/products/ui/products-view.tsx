@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { PencilIcon, PlusIcon, RefreshCwIcon, Trash2Icon } from "lucide-react";
 import {
@@ -36,6 +37,7 @@ import {
   type ProductListParams,
 } from "../api";
 import { FiltersBar } from "./filters-bar";
+import { LowStockBadge } from "./low-stock-badge";
 import { Pagination } from "./pagination";
 import { ProductForm } from "./product-form";
 
@@ -51,14 +53,6 @@ function toFormValues(product: Product): ProductInput {
     categoryId: product.categoryId,
     supplierId: product.supplierId,
   };
-}
-
-function LowStockBadge() {
-  return (
-    <span className="inline-flex items-center rounded-sm bg-warning px-1.5 py-0.5 text-xs font-medium text-warning-foreground">
-      LOW STOCK
-    </span>
-  );
 }
 
 /**
@@ -200,7 +194,12 @@ export function ProductsView() {
             {items.map((product) => (
               <li key={product.id} className="flex flex-col gap-2 rounded-xl border bg-card p-4">
                 <div className="flex items-start justify-between gap-2">
-                  <span className="font-medium">{product.name}</span>
+                  <Link
+                    href={`/products/${product.id}`}
+                    className="flex min-h-11 items-center font-medium underline underline-offset-4"
+                  >
+                    {product.name}
+                  </Link>
                   {product.stock <= product.minStock ? <LowStockBadge /> : null}
                 </div>
                 <span className="text-sm text-muted-foreground">
@@ -238,7 +237,11 @@ export function ProductsView() {
                 {items.map((product) => (
                   <TableRow key={product.id}>
                     <TableCell className="font-mono text-xs">{product.sku}</TableCell>
-                    <TableCell>{product.name}</TableCell>
+                    <TableCell>
+                      <Link href={`/products/${product.id}`} className="underline underline-offset-4">
+                        {product.name}
+                      </Link>
+                    </TableCell>
                     <TableCell>{categoryName(product.categoryId)}</TableCell>
                     <TableCell className="text-right">${product.price}</TableCell>
                     <TableCell className="text-right">

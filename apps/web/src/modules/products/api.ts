@@ -33,6 +33,7 @@ export type { Category, Product, ProductListParams };
 export const productKeys = {
   all: ["products"] as const,
   list: (params: ProductListParams) => ["products", params] as const,
+  detail: (id: string) => ["products", id] as const,
   categories: ["categories"] as const,
 };
 
@@ -103,6 +104,12 @@ function findProduct(id: string): Product {
   const product = MOCK_PRODUCTS.find((p) => p.id === id);
   if (!product) throw new ApiError(404, "Product not found", { requestId: "mock" });
   return product;
+}
+
+/** `GET /api/products/{id}` */
+export async function getProduct(id: string): Promise<Product> {
+  await delay(300);
+  return { ...findProduct(id) };
 }
 
 /** `POST /api/products` */
@@ -215,6 +222,11 @@ export function useCategories() {
     queryFn: listCategories,
     staleTime: 5 * 60_000,
   });
+}
+
+/** One product, for the detail page. */
+export function useProduct(id: string) {
+  return useQuery({ queryKey: productKeys.detail(id), queryFn: () => getProduct(id) });
 }
 
 export function useCreateProduct() {
