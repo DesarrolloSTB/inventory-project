@@ -2,8 +2,11 @@ import type { MovementType } from "../src/index";
 
 export const CATEGORIES = ["Electronics", "Office supplies", "Cleaning", "Furniture"];
 
+/** Fixed, because SUPPLIER_WEBHOOK_SUPPLIER_ID in .env.example uses it (IP-40). */
+const TECNOANDES_ID = "0b7f3c1e-5a64-4d2b-9c88-1f2e3d4c5b6a";
+
 export const SUPPLIERS = [
-  { name: "TecnoAndes S.A.", email: "ventas@tecnoandes.example", phone: "022345678" },
+  { id: TECNOANDES_ID, name: "TecnoAndes S.A.", email: "ventas@tecnoandes.example", phone: "022345678" },
   { name: "Papelería Central", email: "pedidos@papeleria.example", phone: "022456789" },
   { name: "Distribuidora Quito", email: "contacto@disquito.example", phone: "022567890" },
 ];
