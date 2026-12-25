@@ -9,6 +9,7 @@
 @categoryId = paste-an-id-of-GET-categories
 @supplierId = paste-an-id-of-GET-suppliers
 @productId = paste-an-id-of-GET-products
+@userId = paste-an-id-of-GET-users
 
 ### Public catalog, no session
 GET {{host}}/api/public/products?page=1&pageSize=5
@@ -83,3 +84,21 @@ Cookie: authjs.session-token={{session}}
   "query": "mutation ($id: ID!, $min: Int!) { updateMinStock(productId: $id, minStock: $min) { sku stock minStock } }",
   "variables": { "id": "{{productId}}", "min": 5 }
 }
+
+### Users (ADMIN). OPERATOR gets 403
+GET {{host}}/api/users
+Cookie: authjs.session-token={{session}}
+
+### Create a user (ADMIN): 201, or 409 if the email exists
+POST {{host}}/api/users
+Content-Type: application/json
+Cookie: authjs.session-token={{session}}
+
+{ "name": "Ana Perez", "email": "ana@inventory.example", "role": "OPERATOR", "password": "change-this-password" }
+
+### Change the role (ADMIN): 200, or 409 for your own user
+PATCH {{host}}/api/users/{{userId}}
+Content-Type: application/json
+Cookie: authjs.session-token={{session}}
+
+{ "role": "ADMIN" }

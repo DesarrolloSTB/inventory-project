@@ -26,4 +26,19 @@ Clerk: external managed identity, less local implementation evidence. Handwritte
 
 ## Consequences
 
-Role changes and deactivation must invalidate or recheck stale session privileges. Test invalid login, logout, expired session, operator write rejection and direct endpoint access. IP-37 implements. Approval pending.
+Role changes and deactivation must invalidate or recheck stale session privileges. Test invalid login, logout, expired session, operator write rejection and direct endpoint access. Approval pending.
+
+## Implementation (IP-37)
+
+| Part | Where | What it does |
+| --- | --- | --- |
+| Sign-in | `apps/web/src/auth.ts`, `/login` | Auth.js Credentials with bcrypt (12 rounds). The session lasts 8 hours and carries the user id and role |
+| First filter | `apps/web/src/proxy.ts` | Private pages without a session go to `/login`. Writes to `/api` from another origin answer 403 |
+| Permissions | `apps/web/src/lib/authz.ts` | `requireRole()` reads the user from the database in every request: 401 without an active user, 403 for another role |
+| Users | `/users`, `/api/users` | ADMIN lists, creates, edits and deactivates users. Admins cannot remove their own access, so the last one is never locked out |
+
+- A role change or a deactivation works at once, also in sessions that are already open.
+- Wrong email, wrong password and inactive user get the same message and take the same time.
+- After 5 attempts for one email in a minute, sign-in is blocked for the rest of that minute, also with the correct password. The count is in the memory of the server, so several instances would need a shared store.
+
+Limits accepted for this project: signing out deletes the cookie, but a copy of that cookie taken before would still work until it expires or the user is deactivated. A new password does not close the sessions that are open.

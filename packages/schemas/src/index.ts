@@ -5,4 +5,5 @@ export * from "./list-query";
 export * from "./movement";
 export * from "./product";
 export * from "./supplier";
+export * from "./user";
 export * from "./webhook";

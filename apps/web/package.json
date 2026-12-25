@@ -9,7 +9,7 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "e2e": "echo \"e2e: configured in IP-51\""
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@chakra-ui/react": "^3.38.0",
@@ -23,11 +23,13 @@
     "@mui/material": "^9.6.0",
     "@mui/material-nextjs": "^9.6.0",
     "@tanstack/react-query": "^5.108.7",
+    "bcryptjs": "^3.0.3",
     "formik": "^2.4.9",
     "graphql": "^16.15.0",
     "graphql-yoga": "^6.2.1",
     "lucide-react": "^1.85.0",
     "next": "16.4.6",
+    "next-auth": "5.0.0-beta.32",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-hook-form": "^7.93.0",
@@ -40,6 +42,7 @@
   "devDependencies": {
     "@inventory/eslint-config": "workspace:*",
     "@inventory/typescript-config": "workspace:*",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",

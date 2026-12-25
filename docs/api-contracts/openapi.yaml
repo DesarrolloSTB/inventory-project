@@ -1106,6 +1106,7 @@ components:
         password:
           type: string
           minLength: 12
+          maxLength: 72
       required:
       - email
       - name
@@ -1131,6 +1132,7 @@ components:
         password:
           type: string
           minLength: 12
+          maxLength: 72
       additionalProperties: false
       minProperties: 1
     User:

@@ -4,6 +4,7 @@ import { createContext, useContext, type ReactNode } from "react";
 import type { Role } from "./nav-items";
 
 export type CurrentUser = {
+  id: string;
   name: string;
   role: Role;
 };
@@ -11,8 +12,7 @@ export type CurrentUser = {
 const CurrentUserContext = createContext<CurrentUser | null>(null);
 
 /**
- * Gives Client Components the signed-in user.
- * TODO(IP-32 / IP-37): the value will come from the Auth.js session.
+ * Gives Client Components the signed-in user, read by the layout on the server.
  */
 export function CurrentUserProvider({ user, children }: { user: CurrentUser; children: ReactNode }) {
   return <CurrentUserContext.Provider value={user}>{children}</CurrentUserContext.Provider>;
