@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { connection } from "next/server";
 import { Suspense } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, Skeleton } from "@inventory/ui";
-import { requireRole } from "@/lib/authz";
+import { requirePageUser } from "@/lib/authz";
 import { listCategories } from "@/modules/categories/server";
 import { ProductForm } from "@/modules/products";
 import { listSuppliers } from "@/modules/suppliers/server";
@@ -14,8 +13,8 @@ const toOption = ({ id, name }: { id: string; name: string }) => ({ value: id, l
 
 /** The server reads the categories and suppliers in every request. */
 async function Form() {
-  await connection();
-  await requireRole("ADMIN");
+  const user = await requirePageUser();
+  if (user.role !== "ADMIN") return <p role="alert">You do not have permission to see this page.</p>;
   const [categories, suppliers] = await Promise.all([listCategories(FIRST_100), listSuppliers(FIRST_100)]);
   return <ProductForm categories={categories.items.map(toOption)} suppliers={suppliers.items.map(toOption)} />;
 }

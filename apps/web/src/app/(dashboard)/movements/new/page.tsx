@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { connection } from "next/server";
 import { Suspense } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, Skeleton } from "@inventory/ui";
-import { requireRole } from "@/lib/authz";
+import { requirePageUser } from "@/lib/authz";
 import { MovementForm } from "@/modules/movements";
 import { listProductOptions } from "@/modules/products/server";
 
@@ -10,8 +9,7 @@ export const metadata: Metadata = { title: "New movement" };
 
 /** The server reads the active products and their stock in every request. */
 async function Form() {
-  await connection();
-  await requireRole("ADMIN", "OPERATOR");
+  await requirePageUser();
   const products = await listProductOptions();
   return (
     <MovementForm
