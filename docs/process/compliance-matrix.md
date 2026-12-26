@@ -22,7 +22,7 @@ funcionan con sesión real.
 | RF-05 Búsqueda/filtros | Hecho | `q`, categoría, stock bajo y paginación | `apps/web/src/app/api/products/route.ts`, `apps/web/src/modules/products/ui` | `apps/web/tests/e2e/inventory.spec.ts`, `packages/schemas/tests/list-query.test.ts`, `apps/web/tests/product-filters-store.test.ts` |
 | RF-06 Dashboard | Hecho | Totales, valor, stock bajo, 7 días | `apps/web/src/app/(dashboard)/dashboard/page.tsx`, `apps/web/src/modules/dashboard` | `apps/web/tests/e2e/inventory.spec.ts`, `apps/web/tests/e2e/realtime.spec.ts`, `apps/web/tests/dashboard.test.tsx` |
 | RF-07 API + realtime | Hecho | REST, GraphQL, webhook, gRPC, SOAP, WS | `apps/web/src/app/api/*`, `apps/realtime`, `apps/grpc`, `apps/soap` | Tabla de la Unidad 3 |
-| RF-08 Responsive | Parcial: faltan las pantallas que aún no existen | Tailwind mobile-first | `packages/ui`, `apps/web/src/app` | [accessibility-checklist.md](../design/accessibility-checklist.md) (360, 768 y 1440 px) |
+| RF-08 Responsive | Hecho | Tailwind mobile-first | `packages/ui`, `apps/web/src/app` | [accessibility-checklist.md](../design/accessibility-checklist.md) (360, 768 y 1440 px), `apps/web/tests/e2e/responsive.spec.ts` |
 | RF-09 Persistencia | Hecho | PostgreSQL + Prisma, migración y seed | `packages/db` | `packages/db/prisma/migrations`, `pnpm db:migrate && pnpm db:seed` |
 | RF-10 Errores | Hecho | Páginas de error, estados de Query, errores uniformes | `apps/web/src/lib/errors.ts`, `apps/web/src/app/error.tsx` | `apps/web/tests/errors.test.ts`, `apps/web/tests/server-errors.test.ts` |
 
@@ -90,7 +90,7 @@ El detalle de cada control está en [owasp-matrix.md](../security/owasp-matrix.m
 | README y `.env.example` | Hecho | [README.md](../../README.md), `.env.example` |
 | Aplicación desplegada | Pendiente (IP-50); se puede ejecutar en local | [README.md](../../README.md) |
 | Informe técnico | Borrador | [technical-report.md](../report/technical-report.md) |
-| Evidencias de pruebas | Parcial (IP-52) | [test-evidence.md](../testing/test-evidence.md) |
+| Evidencias de pruebas | Hecho | [test-evidence.md](../testing/test-evidence.md) |
 
 ## Fuera de alcance
 
