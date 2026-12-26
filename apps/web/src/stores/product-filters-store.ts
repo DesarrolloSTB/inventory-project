@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import type { AiSearchFilters } from "@inventory/schemas";
 
 /**
  * Client-only product filter and pagination state (ADR-0005).
@@ -16,6 +17,8 @@ export type ProductFiltersState = {
   setLowStock: (lowStock: boolean) => void;
   setPage: (page: number) => void;
   resetFilters: () => void;
+  /** Replaces every filter at once, with the answer of the smart search (IP-49). */
+  applyFilters: (filters: AiSearchFilters) => void;
 };
 
 export const INITIAL_PRODUCT_FILTERS = {
@@ -37,4 +40,6 @@ export const useProductFiltersStore = create<ProductFiltersState>()((set) => ({
       ...INITIAL_PRODUCT_FILTERS,
       resetSeq: state.resetSeq + 1,
     })),
+  applyFilters: ({ q, categoryId, lowStock }) =>
+    set((state) => ({ q, categoryId, lowStock, page: 1, resetSeq: state.resetSeq + 1 })),
 }));
