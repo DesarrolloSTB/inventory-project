@@ -42,11 +42,11 @@ funcionan con sesión real.
 
 | Ruta | Estrategia | Estado | Evidencia |
 |---|---|---|---|
-| `/dashboard` | SSR | Hecho | `connection()` en `<Suspense>`: el servidor consulta en cada request |
-| `/about` | SSG | Pendiente (IP-44) | — |
-| `/catalog` | ISR | Pendiente (IP-44) | — |
+| `/dashboard` | SSR | Hecho | `connection()` en `<Suspense>`: el servidor consulta en cada request; `apps/web/tests/e2e/rendering.spec.ts` |
+| `/about` | SSG | Hecho | `apps/web/src/app/(public)/about`, `apps/web/tests/e2e/rendering.spec.ts` |
+| `/catalog` | ISR | Hecho | `getCatalog()` con `cacheLife` y `cacheTag` (`apps/web/src/modules/products/server`), `apps/web/tests/e2e/rendering.spec.ts` |
 | `/products` | CSR | Hecho | Fetch en el navegador (`apps/web/src/modules/products/ui/products-view.tsx`) |
-| `/catalog-static` | Jamstack | Pendiente (IP-44); la API pública ya existe | — |
+| `/catalog-static` | Jamstack | Hecho | `apps/web/src/app/(public)/catalog-static`, `apps/web/tests/e2e/rendering.spec.ts` |
 
 ## Unidad 3 — Comunicación
 
