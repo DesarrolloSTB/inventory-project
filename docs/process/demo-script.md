@@ -53,7 +53,7 @@ fetch("/api/products", { method: "POST", body: "{}" }).then((r) => console.log(r
 | No internet or the public URL does not answer | Run the demo on localhost with the commands above. Nothing needs internet |
 | The realtime service is down | The movement is saved anyway; reload the dashboard |
 | The browser reloads again and again | Stop `pnpm dev`, delete `apps/web/.next/dev` and start it again |
-| Port 5432 is in use | Stop the other PostgreSQL |
+| Port 5432 is in use | Set `DB_PORT` in `.env` and write the same port in `DATABASE_URL` |
 
 ## Questions for the defense
 
