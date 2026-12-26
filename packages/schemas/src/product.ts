@@ -65,6 +65,9 @@ export const categorySchema = z.object({
   createdAt: z.iso.datetime(),
 });
 
+/** `CategoryListItem` in openapi.yaml: one row of `GET /api/categories`. */
+export const categoryListItemSchema = categorySchema.extend({ productCount: z.number().int().min(0) });
+
 /** Paged list answer used by `GET /api/products`, `GET /api/categories`, etc. */
 export function pageSchema<T extends z.ZodType>(item: T) {
   return z.object({
@@ -86,4 +89,5 @@ export type ProductListParams = {
 
 export type Product = z.infer<typeof productSchema>;
 export type Category = z.infer<typeof categorySchema>;
+export type CategoryListItem = z.infer<typeof categoryListItemSchema>;
 export type Page<T> = { items: T[]; page: number; pageSize: number; total: number };

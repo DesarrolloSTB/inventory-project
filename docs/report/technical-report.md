@@ -130,7 +130,6 @@ CI runs lint, typecheck, unit tests and build in every pull request. The e2e tes
 | Decision about the 2 high advisories of `pnpm audit` | IP-46 |
 | AI search | IP-49 |
 | Deployment and public URL | IP-50 |
-| Category and supplier screens, movement history | IP-54 |
 
 ## 10. Conclusions
 

@@ -18,13 +18,15 @@ type ConfirmDialogProps = {
   /** Label while the request runs, e.g. "Deleting...". */
   pendingLabel: string;
   pending: boolean;
+  /** Why the action failed. It stays in the dialog, next to the question. */
+  error?: string;
   onConfirm: () => void;
   onCancel: () => void;
 };
 
 /** Asks before a destructive action. Focus starts on Cancel, the safe option. */
 export function ConfirmDialog(props: ConfirmDialogProps) {
-  const { open, title, description, confirmLabel, pendingLabel, pending, onConfirm, onCancel } = props;
+  const { open, title, description, confirmLabel, pendingLabel, pending, error, onConfirm, onCancel } = props;
 
   return (
     <Dialog open={open} onOpenChange={(next) => (next || pending ? null : onCancel())}>
@@ -33,6 +35,11 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
+        {error ? (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        ) : null}
         <DialogFooter>
           <Button variant="outline" onClick={onCancel} disabled={pending}>
             Cancel

@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createMovement } from "../src/modules/movements/api";
+import { createMovement } from "../src/modules/movements/ui/api";
 import {
   createProductMutation,
   deleteProductMutation,

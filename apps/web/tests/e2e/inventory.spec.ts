@@ -1,14 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
-
-/** Signs in with a demo user of the seed. The passwords are in .env. */
-async function signIn(page: Page, role: "ADMIN" | "OPERATOR") {
-  await page.goto("/login");
-  await page.getByLabel("Email").fill(`${role.toLowerCase()}@inventory.example`);
-  await page.getByLabel("Password").fill(process.env[`SEED_${role}_PASSWORD`] ?? "");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL("**/dashboard");
-}
+import { signIn } from "./sign-in";
 
 const row = (page: Page, text: string) => page.locator("tbody tr", { hasText: text });
 

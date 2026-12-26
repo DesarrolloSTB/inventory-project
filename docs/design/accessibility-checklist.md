@@ -50,4 +50,4 @@ Lighthouse only finds part of the problems, so the results below matter too.
 ## Pending
 
 - Not checked: a real screen reader and zoom at 200%.
-- Login, categories, suppliers and movements list do not exist yet. Repeat this review when they are ready.
+- Categories, suppliers and movements (IP-54): only the horizontal scroll was checked, at 360, 768 and 1280 px. Repeat the rest of this review for them and for the login.

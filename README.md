@@ -4,7 +4,7 @@ Web app to control products, categories, suppliers and stock movements, with two
 Group project of Web Programming, seventh semester: Esteban Narváez, Bruno Sampedro and Luis Daniel Tumbaco.
 
 - **Public URL:** not deployed yet (IP-50).
-- **Status:** sign-in, roles, users, products, movements, new suppliers and the dashboard work with the database. The pending parts are in the [compliance matrix](docs/process/compliance-matrix.md).
+- **Status:** sign-in, roles, users, products, categories, suppliers, movements and the dashboard work with the database. The pending parts are in the [compliance matrix](docs/process/compliance-matrix.md).
 
 ## Stack
 
