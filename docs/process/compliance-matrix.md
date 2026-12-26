@@ -7,7 +7,7 @@ estructura real: un monorepo Turborepo con `apps/*` y `packages/*` (ADR-0012).
 - `apps/realtime`, `apps/grpc`, `apps/soap`: servicios independientes.
 - `packages/db`, `packages/schemas`, `packages/ui`, `packages/typescript-config`, `packages/eslint-config`: código y configuración compartidos.
 
-**Estado al 2026-12-25 (rama `dev`).** *Hecho*: está en el código y se probó. *Parcial*: falta la parte
+**Estado al 2026-12-26 (rama `dev`).** *Hecho*: está en el código y se probó. *Parcial*: falta la parte
 indicada. *Pendiente*: no existe todavía. El inicio de sesión y los roles (IP-37) ya
 funcionan con sesión real.
 
@@ -80,7 +80,7 @@ El detalle de cada control está en [owasp-matrix.md](../security/owasp-matrix.m
 |---|---|---|
 | Wireframes y tokens | Hecho | [ui-ux.md](../design/ui-ux.md) |
 | Mobile-first y modo oscuro persistente | Hecho | [accessibility-checklist.md](../design/accessibility-checklist.md) |
-| Microinteracciones y accesibilidad AA | Hecho en las pantallas que existen | [accessibility-checklist.md](../design/accessibility-checklist.md) |
+| Microinteracciones y accesibilidad AA | Hecho; falta probar con un lector de pantalla real | [accessibility-checklist.md](../design/accessibility-checklist.md) |
 | Interfaz con IA en `/products` | Hecho; falta la prueba manual con una clave real de la API | [ai-interface.md](../design/ai-interface.md), `apps/web/tests/unit/ai-search.test.ts`, `apps/web/tests/e2e/ai-search.spec.ts` |
 
 ## Entregables
@@ -91,6 +91,7 @@ El detalle de cada control está en [owasp-matrix.md](../security/owasp-matrix.m
 | Aplicación desplegada | Pendiente (IP-50); se puede ejecutar en local | [README.md](../../README.md) |
 | Informe técnico | Borrador | [technical-report.md](../report/technical-report.md) |
 | Evidencias de pruebas | Hecho | [test-evidence.md](../testing/test-evidence.md) |
+| Presentación y defensa | Parcial: guion hecho; faltan la presentación y el ensayo (IP-53) | [demo-script.md](demo-script.md) |
 
 ## Fuera de alcance
 

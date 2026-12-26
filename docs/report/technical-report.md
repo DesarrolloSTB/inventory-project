@@ -1,6 +1,6 @@
 # Technical report
 
-Jira: [IP-51](https://brunosapedro123.atlassian.net/browse/IP-51) · State of `dev` on 2026-12-25
+Jira: [IP-51](https://brunosapedro123.atlassian.net/browse/IP-51) · State of `dev` on 2026-12-26
 
 Authors: Esteban Narváez, Bruno Sampedro and Luis Daniel Tumbaco.
 
@@ -132,6 +132,7 @@ CI runs lint, typecheck, unit tests and build in every pull request. The e2e tes
 | Decision about the 2 high advisories of `pnpm audit` | IP-46 |
 | Manual check of the smart search with a real API key | IP-49 |
 | Deployment and public URL | IP-50 |
+| Presentation and rehearsal of the [demo](../process/demo-script.md) | IP-53 |
 
 ## 10. Conclusions
 
