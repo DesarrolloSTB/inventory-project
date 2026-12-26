@@ -281,6 +281,7 @@ Mobile                               Desktop (3-4 column grid)
 
 - Only public fields: name, SKU, price, stock (API contract 6.1). No sign-in.
 - `/catalog-static` shows "Jamstack" in the badge and a skeleton while the browser loads the data.
+- As built (IP-44): one page with the first 100 active products, without Prev / Next, because `?page=` would make `/catalog` dynamic. S9, S10 and S11 share a top bar with links to the three pages, "Open the app" and the theme toggle.
 
 ### S11. About `/about` (SSG)
 
@@ -292,6 +293,8 @@ Mobile                               Desktop (3-4 column grid)
 | Link: Public catalog           |
 +--------------------------------+
 ```
+
+- As built (IP-44): it also has a table with links to the five rendering routes.
 
 ## 4. Design tokens
 
@@ -418,7 +421,7 @@ From shadcn/ui (ADR-0009), copied into `packages/ui`, plus a few app components.
 | `AppShell` (sidebar + top bar + drawer) | app | S2 to S8 |
 | `ThemeToggle` | app | Top bar |
 | `FilterBar` | app | S3 |
-| `Pagination` | app | S3, S5, S9, S10 |
+| `Pagination` | app | S3, S5 |
 | `EmptyState` | app | All lists |
 | `ErrorState` (message + Retry) | app | All lists (RF-10) |
 | `ConfirmDialog` | app | Delete and deactivate |

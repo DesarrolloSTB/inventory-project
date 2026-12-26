@@ -18,6 +18,9 @@ import { getJson, sendDelete, sendJson } from "../../lib/api-client";
 
 export type { Category, Product, ProductListParams };
 
+/** `PublicProduct` in openapi.yaml: what a visitor without an account can see. */
+export type PublicProduct = Pick<Product, "id" | "sku" | "name" | "price" | "stock">;
+
 /**
  * Query keys (ADR-0005). Every key starts with "products", so
  * `invalidateQueries({ queryKey: ["products"] })` refetches all product lists.
@@ -26,6 +29,7 @@ export const productKeys = {
   all: ["products"] as const,
   list: (params: ProductListParams) => ["products", params] as const,
   detail: (id: string) => ["products", id] as const,
+  publicCatalog: ["public-products", "catalog"] as const,
   categories: ["categories"] as const,
   suppliers: ["suppliers"] as const,
 };
@@ -40,6 +44,10 @@ export function listProducts(params: ProductListParams = {}) {
     if (value !== undefined) query.set(name, String(value));
   }
   return getJson<Page<Product>>(`/api/products?${query}`);
+}
+
+export function listPublicProducts() {
+  return getJson<Page<PublicProduct>>("/api/public/products?pageSize=100");
 }
 
 export function listCategories() {
@@ -127,6 +135,11 @@ export function useSuppliers() {
     queryFn: listSuppliers,
     staleTime: 5 * 60_000,
   });
+}
+
+/** Public catalog of `/catalog-static`: no session. */
+export function usePublicProducts() {
+  return useQuery({ queryKey: productKeys.publicCatalog, queryFn: listPublicProducts });
 }
 
 /** One product, for the detail page. */

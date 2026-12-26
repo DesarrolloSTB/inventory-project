@@ -47,7 +47,9 @@ Each strategy has one route, so the difference is easy to show ([ADR-0007](../ad
 | --- | --- | --- |
 | SSR | `/dashboard` | Done, needs the sign-in to show data |
 | CSR | `/products` | Done |
-| SSG, ISR, Jamstack | `/about`, `/catalog`, `/catalog-static` | Pending (IP-44) |
+| SSG | `/about` | Done |
+| ISR | `/catalog` | Done |
+| Jamstack | `/catalog-static` | Done |
 
 ### Communication
 
@@ -125,7 +127,6 @@ CI runs lint, typecheck, unit tests and build in every pull request. The e2e tes
 | Work | Task |
 | --- | --- |
 | WebSocket alerts and live dashboard | IP-39, IP-48 |
-| `/about`, `/catalog` and `/catalog-static` | IP-44 |
 | Verification of the OWASP controls, CORS | IP-45 |
 | Decision about the 2 high advisories of `pnpm audit` | IP-46 |
 | AI search | IP-49 |

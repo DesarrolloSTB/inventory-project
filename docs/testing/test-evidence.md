@@ -17,8 +17,8 @@ The e2e tests use the seeded database of `.env`. Each run adds one delivery of 2
 
 | Command | Result |
 | --- | --- |
-| `pnpm test` | 153 passed: web 81, schemas 56, soap 10, grpc 6 |
-| `pnpm e2e` | 18 passed, PostgreSQL 16 with the seed |
+| `pnpm test` | 161 passed: web 89, schemas 56, soap 10, grpc 6 |
+| `pnpm e2e` | 23 passed, PostgreSQL 16 with the seed |
 
 ## What the tests prove
 
@@ -38,6 +38,8 @@ The e2e tests use the seeded database of `.env`. Each run adds one delivery of 2
 | Errors without stack or SQL (RF-10, MON-06) | `apps/web/tests/errors.test.ts` | Unit |
 | Create, edit and delete categories and suppliers; 409 with products; OPERATOR has no actions (RF-02, RF-03) | `apps/web/tests/e2e/crud.spec.ts` | E2E |
 | Movements appear in the history and change the stock; an OUT larger than the stock changes nothing (RF-03) | `apps/web/tests/e2e/crud.spec.ts` | E2E |
+| Rendering: `/about` keeps its time, `/dashboard` changes it, a product change updates `/catalog`, `/catalog-static` loads the data in the browser (ADR-0007) | `apps/web/tests/e2e/rendering.spec.ts` | E2E |
+| `/about`, `/catalog` and `/catalog-static` are public; the badge shows strategy and time | `apps/web/tests/rendering.test.tsx` | Unit |
 | Private endpoints answer 401 without a session (MON-03) | `apps/web/tests/e2e/access.spec.ts` | E2E |
 | The public catalog shows only public fields (ADR-0007) | `apps/web/tests/e2e/access.spec.ts` | E2E |
 | A delivery adds stock once; changed body 401; other supplier 403 | `apps/web/tests/e2e/webhook.spec.ts` | E2E |

@@ -1,7 +1,7 @@
 # Rendering map
 
 Jira: [IP-10](https://brunosapedro123.atlassian.net/browse/IP-10) · Confluence: *1. Architecture > 1.3 Rendering map*
-Decision: [ADR-0007](../adr/decision-log.md#adr-0007--una-ruta-por-estrategia-de-rendering-ip-24). Implementation: IP-44 (IP-30 for `/products`).
+Decision: [ADR-0007](../adr/ADR-0007-rendering-strategies.md). Implementation: IP-44 (IP-30 for `/products`).
 
 For each route: **where** the code runs, **when** the HTML is generated and **how** it is updated.
 Every page shows a `RenderBadge` with its strategy and the time the HTML was generated, so the
@@ -19,63 +19,80 @@ difference is visible in the demo.
 
 ## 2. How each one is coded (App Router)
 
-`next.config.ts` enables `cacheComponents: true`, so route segment exports (`export const dynamic` and `export const revalidate`) are not used.
+`next.config.ts` enables `cacheComponents: true`, so the route segment exports (`export const dynamic`,
+`revalidate` and `fetchCache`) do not exist. With this flag `new Date()` in a prerendered page must be
+inside a `"use cache"` scope: this is why the static pages have one. The code is shortened here.
 
 ```tsx
-// /dashboard - SSR (connection()/cookies() inside <Suspense>)
-import { Suspense } from "react";
-import { connection } from "next/server";
-
-async function DashboardContent() {
-  await connection(); // or cookies() for session; runs on every request
-  const summary = await getInventorySummary(); // Prisma, runs on every request
-  return <Dashboard summary={summary} badge={{ strategy: "SSR", generatedAt: new Date() }} />;
+// /dashboard - SSR: connection() inside <Suspense>. src/app/(dashboard)/dashboard/page.tsx
+async function RequestTime() {
+  await connection(); // what follows runs in every request
+  return <RenderBadge strategy="SSR" generatedAt={new Date().toISOString()} />;
 }
 
-export default function DashboardPage() {
-  return (
-    <Suspense fallback={<DashboardSkeleton />}>
-      <DashboardContent />
-    </Suspense>
-  );
+async function Indicators() {
+  await connection();
+  await requirePageUser();
+  const [summary, lowStock] = await Promise.all([getInventorySummary(), getLowStockProducts()]);
+  // ...
 }
 
-// /about - SSG (no dynamic data, no cookies()/headers()/connection())
-export default function AboutPage() {
-  return <About badge={{ strategy: "SSG", generatedAt: new Date() }} />; // date = build time
-}
-
-// /catalog - ISR ("use cache" + cacheLife + cacheTag)
-import { cacheLife, cacheTag } from "next/cache";
-
-async function getCatalogProducts() {
+// /about - SSG: static text. src/app/(public)/about/page.tsx
+export default async function AboutPage() {
   "use cache";
-  cacheLife({ revalidate: 60 });
+  cacheLife({ revalidate: Infinity, expire: Infinity }); // the date is always the date of the build
+  const generatedAt = new Date().toISOString();
+  // ...
+}
+
+// /catalog - ISR: cached data function. src/modules/products/server/index.ts
+export async function getCatalog() {
+  "use cache";
   cacheTag("products");
-  return queryCatalogProducts(); // Prisma query
+  const generatedAt = new Date().toISOString();
+  const products = await listPublicProducts({ page: 1, pageSize: 100 }); // Prisma
+  cacheLife({ revalidate: 60 });
+  return { products, generatedAt };
 }
+// The Route Handlers that change products or stock call revalidateTag("products", "max").
 
-export default async function CatalogPage() {
-  const products = await getCatalogProducts();
-  return <Catalog products={products} badge={{ strategy: "ISR", generatedAt: new Date() }} />;
-}
-// in PATCH/POST/DELETE /api/products: revalidateTag("products", "max")
-
-// /products - CSR
+// /products - CSR: TanStack Query. src/modules/products/ui/products-view.tsx
 "use client";
-export default function ProductsPage() {
-  const { data, isLoading, isError } = useProducts(filters); // TanStack Query
-  // ...
-}
+const products = useProducts(params); // GET /api/products
+<RenderBadge strategy="CSR" generatedAt={/* products.dataUpdatedAt */} />
 
-// /catalog-static - Jamstack: static page + client fetch to the public API
+// /catalog-static - Jamstack: static page like /about, and this part in the browser.
+// src/modules/products/ui/public-catalog.tsx
 "use client";
-export default function CatalogStaticPage() {
-  const { data } = useQuery({ queryKey: ["public-products"], queryFn: () =>
-    fetch("/api/public/products").then((r) => r.json()) });
-  // ...
-}
+const { data, dataUpdatedAt } = usePublicProducts(); // GET /api/public/products
 ```
+
+What the time of the badge means:
+
+| Route | The time is |
+| --- | --- |
+| `/dashboard` | The current request |
+| `/about` | The build |
+| `/catalog` | The last time the server created the page |
+| `/products` | The last time the browser received the data |
+| `/catalog-static` | The build. A second line shows when the browser received the data |
+
+### Details of `/catalog`
+
+- `revalidateTag("products", "max")` marks the page as old. The first visit after a change can still
+  receive the old page while the server creates the new one; the following visit gets the new one.
+- If the database fails later, Next.js keeps the last good page.
+- If the build has no database (CI), the build does not fail: the page starts with "The catalog is
+  not ready yet" and is filled after the first visit.
+- It shows the first 100 active products. Pages in the URL (`?page=2`) would make the route dynamic.
+
+### Jamstack in `/catalog-static`
+
+- **Prebuilt presentation:** `next build` writes the HTML once, without products.
+- **Decoupled API:** the page only knows `GET /api/public/products`. Another site could use the same API.
+- **CDN distribution:** the HTML is the same for everyone and answers `Cache-Control: s-maxage=31536000`,
+  so a CDN can keep it near the visitor. On Vercel (IP-50) this is automatic; `next start` serves the
+  same file from our server.
 
 `/api/public/products` returns only active products and public fields (`id`, `sku`, `name`, `price`,
 `stock`), as defined in the API contract (Confluence 6.1).
@@ -88,7 +105,7 @@ flowchart LR
     build --> isr0["/catalog HTML v1"]
     build --> jam["/catalog-static shell"]
     req["Each request"] --> ssr["/dashboard HTML (new every time)"]
-    edit["Product edited<br/>revalidateTag('products', 'max')"] --> isr1["/catalog HTML v2<br/>(next visit)"]
+    edit["Product edited<br/>revalidateTag('products', 'max')"] --> isr1["/catalog HTML v2<br/>(created in the background)"]
     timer["60 s passed"] --> isr1
     browser["Browser"] --> csr["/products list<br/>(TanStack Query)"]
     browser --> jamdata["/catalog-static data<br/>(GET /api/public/products)"]
@@ -96,13 +113,31 @@ flowchart LR
 
 ## 4. Evidence for the demo
 
-1. `RenderBadge` on each page: strategy + generation time.
-2. Output of `next build` (screenshot in IP-44): `○` static for `/about` and `/catalog-static`, `ƒ`
-   dynamic for `/dashboard` and `/products`, and `/catalog` with its revalidate time.
+1. `RenderBadge` on each page: strategy + generation time. `/about` has a table with links to the five routes.
+2. Output of `next build` (2026-12-25, Next.js 16.4.6, only the five routes):
+
+   ```text
+   Route (app)                  Revalidate  Expire
+   ├ ○ /about
+   ├ ○ /catalog                         1m      1y
+   ├ ○ /catalog-static
+   ├ ◐ /dashboard
+   ├ ◐ /products
+
+   ○  (Static)             prerendered as static content
+   ◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+   ƒ  (Dynamic)            server-rendered on demand
+   ```
+
+   `/dashboard` and `/products` are partial: their frame is static and the part that needs the session
+   is created in each request. The `ƒ` routes of the project are the Route Handlers (`/api/*`).
 3. Reload `/dashboard`: the time changes every time. Reload `/about`: the time never changes.
-4. Edit a product in `/products`, then open `/catalog`: the change appears without a new deploy.
-5. Open `/catalog-static` with the network tab: the HTML is static and the data comes from
+4. Edit a product in `/products`, then reload `/catalog` twice: the change appears without a new build.
+5. Open `/catalog-static` with the network tab: the HTML has no products and the data comes from
    `GET /api/public/products`.
+
+Use `pnpm build` and `pnpm --filter @inventory/web start` for the demo. In `pnpm dev` nothing is prerendered.
+`apps/web/tests/e2e/rendering.spec.ts` checks points 3, 4 and 5.
 
 ## 5. App Router vs Pages Router
 
