@@ -20,8 +20,8 @@ funcionan con sesión real.
 | RF-03 CRUD + movimientos | Hecho | Category, Supplier, Product y Movement | `apps/web/src/app/api/*`, `apps/web/src/modules/*/{server,ui}` | `apps/web/tests/e2e/crud.spec.ts`, `apps/web/tests/e2e/inventory.spec.ts`, [inventory.http](../api-contracts/inventory.http), `apps/web/tests/unit/movement-service.test.ts` |
 | RF-04 Validación | Hecho | Zod + RHF / Formik, errores por campo y toast | `packages/schemas`, `apps/web/src/modules/*/ui` | `packages/schemas/tests/`, `apps/web/tests/zod-formik.test.ts` |
 | RF-05 Búsqueda/filtros | Hecho | `q`, categoría, stock bajo y paginación | `apps/web/src/app/api/products/route.ts`, `apps/web/src/modules/products/ui` | `apps/web/tests/e2e/inventory.spec.ts`, `packages/schemas/tests/list-query.test.ts`, `apps/web/tests/product-filters-store.test.ts` |
-| RF-06 Dashboard | Parcial: falta la actualización en vivo (IP-39) | Totales, valor, stock bajo, 7 días | `apps/web/src/app/(dashboard)/dashboard/page.tsx`, `apps/web/src/modules/dashboard` | `apps/web/tests/e2e/inventory.spec.ts`, `apps/web/tests/dashboard.test.tsx` |
-| RF-07 API + realtime | Parcial: falta WebSocket (IP-39) | REST, GraphQL, webhook, gRPC, SOAP, WS | `apps/web/src/app/api/*`, `apps/realtime`, `apps/grpc`, `apps/soap` | Tabla de la Unidad 3 |
+| RF-06 Dashboard | Hecho | Totales, valor, stock bajo, 7 días | `apps/web/src/app/(dashboard)/dashboard/page.tsx`, `apps/web/src/modules/dashboard` | `apps/web/tests/e2e/inventory.spec.ts`, `apps/web/tests/e2e/realtime.spec.ts`, `apps/web/tests/dashboard.test.tsx` |
+| RF-07 API + realtime | Hecho | REST, GraphQL, webhook, gRPC, SOAP, WS | `apps/web/src/app/api/*`, `apps/realtime`, `apps/grpc`, `apps/soap` | Tabla de la Unidad 3 |
 | RF-08 Responsive | Parcial: faltan las pantallas que aún no existen | Tailwind mobile-first | `packages/ui`, `apps/web/src/app` | [accessibility-checklist.md](../design/accessibility-checklist.md) (360, 768 y 1440 px) |
 | RF-09 Persistencia | Hecho | PostgreSQL + Prisma, migración y seed | `packages/db` | `packages/db/prisma/migrations`, `pnpm db:migrate && pnpm db:seed` |
 | RF-10 Errores | Hecho | Páginas de error, estados de Query, errores uniformes | `apps/web/src/lib/errors.ts`, `apps/web/src/app/error.tsx` | `apps/web/tests/errors.test.ts`, `apps/web/tests/server-errors.test.ts` |
@@ -53,7 +53,7 @@ funcionan con sesión real.
 | Mecanismo | Caso | Estado | Evidencia |
 |---|---|---|---|
 | REST | CRUD y movimientos | Hecho | [openapi.yaml](../api-contracts/openapi.yaml), `apps/web/tests/api-roles.test.ts` |
-| WebSocket | `stock.low`, `movement.created` | Pendiente (IP-39) | — |
+| WebSocket | `stock.low`, `movement.created` | Hecho | [websocket-events.md](../api-contracts/websocket-events.md), `apps/realtime/tests/server.test.ts`, `apps/web/tests/unit/realtime.test.ts`, `apps/web/tests/e2e/realtime.spec.ts` |
 | Webhook | Entrega de proveedor → movimiento IN | Hecho | [webhook-supplier.md](../api-contracts/webhook-supplier.md), `apps/web/tests/e2e/webhook.spec.ts` |
 | GraphQL | `inventorySummary`, `updateMinStock` | Hecho | [schema.graphql](../api-contracts/schema.graphql), `apps/web/tests/graphql.test.ts`, `apps/web/tests/e2e/inventory.spec.ts` |
 | gRPC | Valoración de inventario | Hecho | [inventory.proto](../api-contracts/inventory.proto), `apps/grpc/tests/pricing.test.ts` |
@@ -71,7 +71,7 @@ El detalle de cada control está en [owasp-matrix.md](../security/owasp-matrix.m
 | MON-04 Inyección | Hecho en el código; falta la prueba (IP-45) | Prisma parametrizado, sin `$queryRawUnsafe` |
 | MON-05 Secretos | Hecho | `.env` en `.gitignore`, `.env.example` sin valores reales |
 | MON-06 Errores controlados | Hecho | `apps/web/tests/errors.test.ts` |
-| MON-07 CORS, CSRF y cookies | Parcial: la firma del webhook, el control de `Origin` y las cookies están hechos; falta CORS (IP-45) | `apps/web/tests/unit/webhook-signature.test.ts`, `apps/web/tests/unit/proxy.test.ts` |
+| MON-07 CORS, CSRF y cookies | Parcial: la firma del webhook, el control de `Origin`, las cookies y el CORS de Socket.IO están hechos; falta CORS en la API (IP-45) | `apps/web/tests/unit/webhook-signature.test.ts`, `apps/web/tests/unit/proxy.test.ts`, `apps/realtime/tests/server.test.ts` |
 | MON-08 Dependencias | Parcial: `pnpm audit` da 2 altas, por decidir (IP-46) | [vulnerability-review.md](../security/vulnerability-review.md) |
 
 ## Unidad 5 — UI/UX
