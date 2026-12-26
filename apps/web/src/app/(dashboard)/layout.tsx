@@ -9,7 +9,9 @@ async function SignedInShell({ children }: { children: ReactNode }) {
   const user = await requirePageUser();
   return (
     <CurrentUserProvider user={user}>
-      <AppShell user={user}>{children}</AppShell>
+      <AppShell user={user} realtimeUrl={process.env.REALTIME_URL}>
+        {children}
+      </AppShell>
     </CurrentUserProvider>
   );
 }

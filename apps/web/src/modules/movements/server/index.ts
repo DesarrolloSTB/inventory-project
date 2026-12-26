@@ -2,6 +2,7 @@ import { prisma } from "@inventory/db";
 import { MAX_INTEGER, type MovementInput, type PageQuery } from "@inventory/schemas";
 import { HttpError } from "@/lib/errors";
 import { pageArgs } from "@/lib/paginate";
+import { notifyMovement } from "@/lib/realtime";
 
 /** The history, newest first, with the names of the product and the user (only the name: OPERATOR reads it too). */
 export async function listMovements(page: PageQuery) {
@@ -25,10 +26,11 @@ export function getMovement(id: string) {
  * rule" in docs/architecture/data-model.md). The stock is checked inside the
  * UPDATE, so two exits at the same time cannot leave it negative.
  * `externalId` is the event of a webhook; a repeated one fails and changes nothing.
+ * After the commit it tells the connected browsers (RF-07).
  */
-export function createMovement(input: MovementInput, userId: string, externalId?: string) {
+export async function createMovement(input: MovementInput, userId: string, externalId?: string) {
   const { productId, type, quantity } = input;
-  return prisma.$transaction(async (tx) => {
+  const { movement, product } = await prisma.$transaction(async (tx) => {
     const { count } = await tx.product.updateMany({
       where: {
         id: productId,
@@ -47,6 +49,11 @@ export function createMovement(input: MovementInput, userId: string, externalId?
       if (type === "IN") throw new HttpError(409, "The stock would be too large");
       throw new HttpError(409, `Not enough stock: ${product.stock} available`);
     }
-    return tx.movement.create({ data: { ...input, userId, externalId } });
+    const movement = await tx.movement.create({ data: { ...input, userId, externalId } });
+    // The UPDATE locked the row, so this is the stock that this movement left.
+    const product = await tx.product.findUniqueOrThrow({ where: { id: productId } });
+    return { movement, product };
   });
+  notifyMovement(movement, product);
+  return movement;
 }

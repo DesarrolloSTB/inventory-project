@@ -74,7 +74,7 @@ flowchart LR
 
     browser -->|"HTTPS: HTML, RSC, JSON"| pages
     browser -->|"HTTPS JSON / GraphQL"| api
-    browser <-->|"WebSocket (session checked)"| rt
+    browser <-->|"WebSocket (token of the session)"| rt
     supplier -->|"HTTPS webhook (HMAC)"| api
     pages --> modules
     api --> modules
