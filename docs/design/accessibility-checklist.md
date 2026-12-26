@@ -47,7 +47,15 @@ Lighthouse only finds part of the problems, so the results below matter too.
 | Error pages show a code, never a message or a stack trace | Pass |
 | No horizontal scroll at 360, 768 and 1440 px | Pass |
 
+## Second review (2026-12-26)
+
+Done on the development server with the seeded database, for the screens that did not exist in the first review.
+
+- **axe-core** (same rules): 14 screens or states, light and dark, at 360, 768 and 1280 px. 84 checks, 0 problems.
+- Screens: login, about, both catalogs, dashboard, products with the smart search, movements, new movement, categories, suppliers, users, and the "new" dialogs of categories, suppliers and users.
+- **Keyboard**: a category can be created and deleted without the mouse. The dialog takes the focus and returns it, and the focus of the delete dialog starts on Cancel.
+
 ## Pending
 
 - Not checked: a real screen reader and zoom at 200%.
-- Categories, suppliers and movements (IP-54): only the horizontal scroll was checked, at 360, 768 and 1280 px. Repeat the rest of this review for them and for the login.
+- Lighthouse and the full keyboard review were done only on the screens of the first review.

@@ -34,6 +34,9 @@ pnpm db:seed            # demo data, only on an empty database
 pnpm dev                # web and services
 ```
 
+- **Port 5432 is in use:** set `DB_PORT` in `.env` and write the same port in `DATABASE_URL`.
+- **Podman instead of Docker (Fedora):** run `podman compose up -d db` instead of `pnpm db:up`.
+
 | Service | Address |
 | --- | --- |
 | Web | <http://localhost:3000> |
