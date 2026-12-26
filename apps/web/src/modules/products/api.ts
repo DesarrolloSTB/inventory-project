@@ -5,24 +5,16 @@ import {
   keepPreviousData,
   type QueryClient,
 } from "@tanstack/react-query";
-import {
-  productInputSchema,
-  productPatchSchema,
-  toFieldErrors,
-  type Category,
-  type Page,
-  type Product,
-  type ProductInput,
-  type ProductListParams,
-  type ProductPatch,
+import type {
+  Category,
+  Page,
+  Product,
+  ProductInput,
+  ProductListParams,
+  ProductPatch,
+  Supplier,
 } from "@inventory/schemas";
-import { ApiError } from "../../lib/api-client";
-import {
-  MOCK_CATEGORY_RECORDS,
-  MOCK_PRODUCTS,
-  PRODUCTS_WITH_MOVEMENTS,
-  delay,
-} from "../../lib/mock-catalog";
+import { getJson, sendDelete, sendJson } from "../../lib/api-client";
 
 export type { Category, Product, ProductListParams };
 
@@ -35,140 +27,44 @@ export const productKeys = {
   list: (params: ProductListParams) => ["products", params] as const,
   detail: (id: string) => ["products", id] as const,
   categories: ["categories"] as const,
+  suppliers: ["suppliers"] as const,
 };
 
 // ---------------------------------------------------------------------------
-// Fetchers.
-// TODO(IP-38): replace each mock body with the real call from lib/api-client,
-// e.g. `getJson<Page<Product>>("/api/products", params)`. The mocks answer like
-// openapi.yaml: 400 with `fieldErrors`, 404, and 409 for a duplicate SKU or a
-// product that already has movements.
+// Calls to the REST API (docs/api-contracts/openapi.yaml).
 // ---------------------------------------------------------------------------
 
-/** Mock only: `/products?mockError` fails the first load and its automatic retry. */
-let simulatedFailures = 0;
-function shouldSimulateListError(): boolean {
-  if (typeof window === "undefined") return false;
-  if (!new URLSearchParams(window.location.search).has("mockError")) return false;
-  simulatedFailures += 1;
-  return simulatedFailures <= 2;
-}
-
-/** `GET /api/products` */
-export async function listProducts(params: ProductListParams = {}): Promise<Page<Product>> {
-  await delay();
-  if (shouldSimulateListError()) {
-    throw new ApiError(500, "Simulated server error (mockError)", { requestId: "mock" });
+export function listProducts(params: ProductListParams = {}) {
+  const query = new URLSearchParams();
+  for (const [name, value] of Object.entries(params)) {
+    if (value !== undefined) query.set(name, String(value));
   }
-
-  const { page = 1, pageSize = 20, q, categoryId, lowStock } = params;
-  const search = q?.trim().toLowerCase();
-  const filtered = MOCK_PRODUCTS.filter(
-    (p) =>
-      (!search || p.name.toLowerCase().includes(search) || p.sku.toLowerCase().includes(search)) &&
-      (!categoryId || p.categoryId === categoryId) &&
-      (!lowStock || p.stock <= p.minStock),
-  ).sort((a, b) => a.sku.localeCompare(b.sku));
-
-  const start = (page - 1) * pageSize;
-  return {
-    items: filtered.slice(start, start + pageSize).map((p) => ({ ...p })),
-    page,
-    pageSize,
-    total: filtered.length,
-  };
+  return getJson<Page<Product>>(`/api/products?${query}`);
 }
 
-/** `GET /api/categories` */
-export async function listCategories(): Promise<Page<Category>> {
-  await delay(300);
-  return {
-    items: MOCK_CATEGORY_RECORDS.map((c) => ({ ...c })),
-    page: 1,
-    pageSize: 100,
-    total: MOCK_CATEGORY_RECORDS.length,
-  };
+export function listCategories() {
+  return getJson<Page<Category>>("/api/categories?pageSize=100");
 }
 
-function validationError(fieldErrors: ReturnType<typeof toFieldErrors>) {
-  return new ApiError(400, "Validation failed", { requestId: "mock", fieldErrors });
+export function listSuppliers() {
+  return getJson<Page<Supplier>>("/api/suppliers?pageSize=100");
 }
 
-function duplicateSku(sku: string, exceptId?: string) {
-  return MOCK_PRODUCTS.some(
-    (p) => p.id !== exceptId && p.sku.toLowerCase() === sku.toLowerCase(),
-  );
+export function getProduct(id: string) {
+  return getJson<Product>(`/api/products/${id}`);
 }
 
-function findProduct(id: string): Product {
-  const product = MOCK_PRODUCTS.find((p) => p.id === id);
-  if (!product) throw new ApiError(404, "Product not found", { requestId: "mock" });
-  return product;
+export function createProduct(input: ProductInput) {
+  return sendJson<Product>("/api/products", input);
 }
 
-/** `GET /api/products/{id}` */
-export async function getProduct(id: string): Promise<Product> {
-  await delay(300);
-  return { ...findProduct(id) };
+/** Never changes the stock: only movements do. */
+export function updateProduct(id: string, patch: ProductPatch) {
+  return sendJson<Product>(`/api/products/${id}`, patch, { method: "PATCH" });
 }
 
-/** `POST /api/products` */
-export async function createProduct(input: ProductInput): Promise<Product> {
-  await delay();
-
-  // Same check the Route Handler will run (MON-01).
-  const parsed = productInputSchema.safeParse(input);
-  if (!parsed.success) throw validationError(toFieldErrors(parsed.error));
-
-  const data = parsed.data;
-  if (duplicateSku(data.sku)) {
-    throw new ApiError(409, `A product with SKU ${data.sku} already exists`, { requestId: "mock" });
-  }
-
-  const now = new Date().toISOString();
-  const product: Product = {
-    ...data,
-    id: crypto.randomUUID(),
-    stock: 0,
-    minStock: data.minStock ?? 0,
-    active: data.active ?? true,
-    createdAt: now,
-    updatedAt: now,
-  };
-  MOCK_PRODUCTS.push(product);
-  return { ...product };
-}
-
-/** `PATCH /api/products/{id}` (never changes stock) */
-export async function updateProduct(id: string, patch: ProductPatch): Promise<Product> {
-  await delay();
-
-  const parsed = productPatchSchema.safeParse(patch);
-  if (!parsed.success) throw validationError(toFieldErrors(parsed.error));
-
-  const product = findProduct(id);
-  const data = parsed.data;
-  if (data.sku && duplicateSku(data.sku, id)) {
-    throw new ApiError(409, `A product with SKU ${data.sku} already exists`, { requestId: "mock" });
-  }
-
-  Object.assign(product, data, { updatedAt: new Date().toISOString() });
-  return { ...product };
-}
-
-/** `DELETE /api/products/{id}` */
-export async function deleteProduct(id: string): Promise<void> {
-  await delay();
-
-  const product = findProduct(id);
-  if (PRODUCTS_WITH_MOVEMENTS.has(id)) {
-    throw new ApiError(
-      409,
-      `${product.sku} has stock movements and cannot be deleted. Deactivate it instead.`,
-      { requestId: "mock" },
-    );
-  }
-  MOCK_PRODUCTS.splice(MOCK_PRODUCTS.indexOf(product), 1);
+export function deleteProduct(id: string) {
+  return sendDelete(`/api/products/${id}`);
 }
 
 // ---------------------------------------------------------------------------
@@ -220,6 +116,15 @@ export function useCategories() {
   return useQuery({
     queryKey: productKeys.categories,
     queryFn: listCategories,
+    staleTime: 5 * 60_000,
+  });
+}
+
+/** Suppliers for the product form. */
+export function useSuppliers() {
+  return useQuery({
+    queryKey: productKeys.suppliers,
+    queryFn: listSuppliers,
     staleTime: 5 * 60_000,
   });
 }

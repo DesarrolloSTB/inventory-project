@@ -118,13 +118,12 @@ If two people sell the last unit at the same time, the database runs one `UPDATE
 
 ## 8. Tests
 
-CI runs lint, typecheck, unit tests and build in every pull request. The results, and the e2e tests that are still missing, are in [test-evidence.md](../testing/test-evidence.md).
+CI runs lint, typecheck, unit tests and build in every pull request. The e2e tests run on our computers with the seeded database. The results are in [test-evidence.md](../testing/test-evidence.md).
 
 ## 9. Pending work
 
 | Work | Task |
 | --- | --- |
-| Product screens with the real API | IP-38 |
 | WebSocket alerts and live dashboard | IP-39, IP-48 |
 | `/about`, `/catalog` and `/catalog-static` | IP-44 |
 | Verification of the OWASP controls, CORS | IP-45 |

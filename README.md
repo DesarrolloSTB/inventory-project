@@ -4,7 +4,7 @@ Web app to control products, categories, suppliers and stock movements, with two
 Group project of Web Programming, seventh semester: Esteban Narváez, Bruno Sampedro and Luis Daniel Tumbaco.
 
 - **Public URL:** not deployed yet (IP-50).
-- **Status:** sign-in, roles and user management work with the database. The product and movement screens still use sample data. Details in the [compliance matrix](docs/process/compliance-matrix.md).
+- **Status:** sign-in, roles, users, products, categories, suppliers, movements and the dashboard work with the database. The pending parts are in the [compliance matrix](docs/process/compliance-matrix.md).
 
 ## Stack
 
@@ -73,6 +73,10 @@ pnpm grpc:client               # asks the prices to the gRPC service
 
 ```bash
 pnpm turbo run lint typecheck test build   # the same as CI
+
+# Tests in the browser, with the seeded database running. Install the browser only the first time.
+pnpm --filter @inventory/web exec playwright install chromium
+pnpm e2e
 ```
 
 ## Structure

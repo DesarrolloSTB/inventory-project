@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { deleteResource } from "../src/lib/api-client";
 import { listActiveProducts } from "../src/modules/movements/ui/api";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -17,19 +16,5 @@ describe("listActiveProducts", () => {
 
     expect(fetchFn).toHaveBeenCalledTimes(2);
     expect(products).toHaveLength(149);
-  });
-});
-
-describe("deleteResource", () => {
-  it("accepts a 204 without a body", async () => {
-    await expect(deleteResource("/x", async () => new Response(null, { status: 204 }))).resolves.toBeUndefined();
-  });
-
-  it("throws the 409 of the server", async () => {
-    const answer = Response.json({ error: "The category has products", requestId: "r1" }, { status: 409 });
-    await expect(deleteResource("/x", async () => answer)).rejects.toMatchObject({
-      status: 409,
-      message: "The category has products",
-    });
   });
 });

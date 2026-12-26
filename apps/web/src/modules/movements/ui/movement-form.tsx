@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
 import { useForm, type Resolver } from "react-hook-form";
 import { MOVEMENT_TYPES, movementInputSchema, type Movement, type MovementInput } from "@inventory/schemas";
 import { Button, Input, Label, cn, toast } from "@inventory/ui";
@@ -44,6 +45,7 @@ type MovementFormProps = {
  */
 export function MovementForm({ products, onSaved, onCancel }: MovementFormProps) {
   const create = useCreateMovement();
+  const router = useRouter();
   const {
     register,
     control,
@@ -63,6 +65,7 @@ export function MovementForm({ products, onSaved, onCancel }: MovementFormProps)
         `${movement.type === "IN" ? "Entry" : "Exit"} of ${movement.quantity} unit(s) registered`,
       );
       reset(EMPTY);
+      router.refresh(); // /movements/new reads the stock of the options on the server
       onSaved?.(movement);
     } catch (error) {
       const message = applyServerErrors(error, {

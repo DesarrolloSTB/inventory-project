@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Category, CategoryInput, CategoryListItem, Page } from "@inventory/schemas";
-import { deleteResource, getJson, sendJson } from "@/lib/api-client";
+import { getJson, sendDelete, sendJson } from "@/lib/api-client";
 
 const URL = "/api/categories";
 const CATEGORIES = "categories";
@@ -10,6 +10,7 @@ export function useCategoryList(page: number, pageSize: number) {
     queryKey: [CATEGORIES, { page, pageSize }],
     queryFn: () => getJson<Page<CategoryListItem>>(`${URL}?page=${page}&pageSize=${pageSize}`),
     placeholderData: keepPreviousData,
+    staleTime: 0, // productCount changes in the product screens too
   });
 }
 
@@ -26,7 +27,7 @@ export function useSaveCategory() {
 export function useDeleteCategory() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => deleteResource(`${URL}/${id}`),
+    mutationFn: (id: string) => sendDelete(`${URL}/${id}`),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [CATEGORIES] }),
   });
 }

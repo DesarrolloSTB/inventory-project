@@ -90,7 +90,7 @@ export function FiltersBar({
           ))}
         </SelectContent>
       </Select>
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex min-h-11 items-center gap-2 text-sm md:min-h-0">
         <input
           type="checkbox"
           className="size-4 accent-primary"

@@ -1,10 +1,24 @@
 import type { Metadata } from "next";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@inventory/ui";
-import { NewMovement } from "@/modules/movements";
+import { Suspense } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, Skeleton } from "@inventory/ui";
+import { requirePageUser } from "@/lib/authz";
+import { MovementForm } from "@/modules/movements";
+import { listProductOptions } from "@/modules/products/server";
 
 export const metadata: Metadata = { title: "New movement" };
 
-/** S5 movement form (IP-31), also in a dialog of /movements. */
+/** The server reads the active products and their stock in every request. */
+async function Form() {
+  await requirePageUser();
+  const products = await listProductOptions();
+  return (
+    <MovementForm
+      products={products.map(({ id, sku, name, stock }) => ({ value: id, label: `${sku} · ${name} (stock ${stock})` }))}
+    />
+  );
+}
+
+/** S5 movement form (IP-31). */
 export default function NewMovementPage() {
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
@@ -15,7 +29,9 @@ export default function NewMovementPage() {
           <CardDescription>An OUT movement cannot leave the stock below zero.</CardDescription>
         </CardHeader>
         <CardContent>
-          <NewMovement />
+          <Suspense fallback={<Skeleton className="h-80 w-full" />}>
+            <Form />
+          </Suspense>
         </CardContent>
       </Card>
     </div>

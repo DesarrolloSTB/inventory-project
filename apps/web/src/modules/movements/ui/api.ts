@@ -31,11 +31,16 @@ export function useActiveProducts() {
   return useQuery({ queryKey: [PRODUCTS, "active"], queryFn: listActiveProducts, staleTime: 0 });
 }
 
+/** `POST /api/movements`. Answers 409 when an OUT is larger than the stock. */
+export function createMovement(input: MovementInput) {
+  return sendJson<Movement>(URL, input);
+}
+
 /** Registers a movement. It also changes the stock, so the product queries refresh too (ADR-0005). */
 export function useCreateMovement() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: MovementInput) => sendJson<Movement>(URL, input),
+    mutationFn: createMovement,
     onSuccess: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: [MOVEMENTS] }),

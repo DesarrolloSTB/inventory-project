@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Page, Supplier, SupplierInput } from "@inventory/schemas";
-import { deleteResource, getJson, sendJson } from "@/lib/api-client";
+import { getJson, sendDelete, sendJson } from "@/lib/api-client";
 
 const URL = "/api/suppliers";
 const SUPPLIERS = "suppliers";
@@ -26,7 +26,7 @@ export function useSaveSupplier() {
 export function useDeleteSupplier() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => deleteResource(`${URL}/${id}`),
+    mutationFn: (id: string) => sendDelete(`${URL}/${id}`),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [SUPPLIERS] }),
   });
 }
