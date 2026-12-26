@@ -1,3 +1,5 @@
+import { cacheLife, cacheTag } from "next/cache";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { Prisma, prisma } from "@inventory/db";
 import type { PageQuery, ProductInput, ProductPatch, ProductQuery } from "@inventory/schemas";
 import { HttpError, isPrismaError } from "@/lib/errors";
@@ -48,6 +50,31 @@ export async function listPublicProducts(page: PageQuery) {
     prisma.product.count({ where }),
   ]);
   return { items: items.map(withPrice), ...page, total };
+}
+
+/**
+ * Products of `/catalog` (ISR, ADR-0007). The answer is saved for 60 seconds, or
+ * until a Route Handler calls `revalidateTag("products", "max")`.
+ *
+ * The build also calls it. Without a database there (CI, for example) the page
+ * starts with no products and the first visits fill it. After the build an error
+ * is thrown, so Next.js keeps the last good page.
+ */
+export async function getCatalog() {
+  "use cache";
+  cacheTag("products");
+  const generatedAt = new Date().toISOString();
+
+  try {
+    const products = await listPublicProducts({ page: 1, pageSize: 100 });
+    cacheLife({ revalidate: 60 });
+    return { products, generatedAt };
+  } catch (error) {
+    if (process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD) throw error;
+    console.warn("/catalog: the build cannot read the database, so the page starts without products");
+    cacheLife({ revalidate: 1 });
+    return { products: null, generatedAt };
+  }
 }
 
 /** Active products to choose from in the movement form. */
