@@ -1,5 +1,6 @@
 import { MAX_INTEGER } from "@inventory/schemas";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { notifyMovement } from "@/lib/realtime";
 import { createMovement } from "@/modules/movements/server";
 
 const PRODUCT_ID = "0b7f3c1e-5a64-4d2b-9c88-1f2e3d4c5b6a";
@@ -23,6 +24,7 @@ const db = vi.hoisted(() => {
         return { count: matches ? 1 : 0 };
       },
       findUnique: async ({ where }: { where: { id: string } }) => (where.id === product.id ? { ...product } : null),
+      findUniqueOrThrow: async () => ({ ...product }),
     },
     movement: {
       create: async ({ data }: { data: unknown }) => {
@@ -39,6 +41,8 @@ vi.mock("@inventory/db", () => ({
   prisma: { $transaction: (work: (tx: typeof db.tx) => unknown) => work(db.tx) },
 }));
 
+vi.mock("@/lib/realtime", () => ({ notifyMovement: vi.fn() }));
+
 const move = (type: "IN" | "OUT", quantity: number, productId = PRODUCT_ID) =>
   createMovement({ productId, type, quantity }, "user-1");
 
@@ -46,6 +50,7 @@ describe("createMovement", () => {
   beforeEach(() => {
     Object.assign(db.product, { id: PRODUCT_ID, active: true, stock: 5 });
     db.movements.length = 0;
+    vi.mocked(notifyMovement).mockClear();
   });
 
   it("adds an IN, subtracts an OUT and saves who did it", async () => {
@@ -59,12 +64,21 @@ describe("createMovement", () => {
     ]);
   });
 
+  it("notifies the movement with the stock that it left (RF-07)", async () => {
+    await move("OUT", 2);
+    expect(notifyMovement).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ type: "OUT", quantity: 2 }),
+      expect.objectContaining({ id: PRODUCT_ID, stock: 3 }),
+    );
+  });
+
   it("lets the stock reach zero, but never go below", async () => {
     await move("OUT", 5);
     expect(db.product.stock).toBe(0);
     await expect(move("OUT", 1)).rejects.toMatchObject({ status: 409, message: "Not enough stock: 0 available" });
     expect(db.product.stock).toBe(0);
     expect(db.movements).toHaveLength(1);
+    expect(notifyMovement).toHaveBeenCalledTimes(1); // nothing for the rejected one
   });
 
   it("answers 409 when the product is not active or the stock would be too large", async () => {

@@ -26,6 +26,7 @@ import { canManageProducts, useCurrentUser } from "@/components/layout/current-u
 import { RenderBadge } from "@/components/render-badge";
 import { ApiError } from "@/lib/api-client";
 import { errorMessage } from "@/lib/error-message";
+import { AiSearch } from "@/modules/ai";
 import { useProductFiltersStore } from "@/stores/product-filters-store";
 import {
   useCategories,
@@ -156,6 +157,8 @@ export function ProductsView() {
           </Button>
         ) : null}
       </div>
+
+      <AiSearch />
 
       {/* Filters (RF-05) */}
       <FiltersBar

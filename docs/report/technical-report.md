@@ -1,6 +1,6 @@
 # Technical report
 
-Jira: [IP-51](https://brunosapedro123.atlassian.net/browse/IP-51) · State of `dev` on 2026-12-25
+Jira: [IP-51](https://brunosapedro123.atlassian.net/browse/IP-51) · State of `dev` on 2026-12-26
 
 Authors: Esteban Narváez, Bruno Sampedro and Luis Daniel Tumbaco.
 
@@ -34,6 +34,8 @@ flowchart LR
   supplier[Supplier] -->|Signed webhook| web
   web --> db[(PostgreSQL)]
   web -->|SOAP| soap[apps/soap]
+  web -->|Events after a movement| realtime[apps/realtime]
+  realtime <-->|WebSocket| browser
   stock[Stock client] -->|gRPC| pricing[Pricing service<br/>apps/grpc]
 ```
 
@@ -60,7 +62,7 @@ Each strategy has one route, so the difference is easy to show ([ADR-0007](../ad
 | Webhook | The supplier confirms a delivery and the stock goes up | Done |
 | gRPC | The stock client asks prices to the pricing service | Done |
 | SOAP | Exchange rate, to show the price in euros | Done |
-| WebSocket | Low stock alerts | Pending (IP-39) |
+| WebSocket | Live stock and low stock alerts | Done |
 
 The contracts are in [docs/api-contracts](../api-contracts/README.md).
 
@@ -90,6 +92,7 @@ If two people sell the last unit at the same time, the database runs one `UPDATE
 | Zustand | Filters of the product list, shared by three components |
 | React Hook Form | Product and movement forms |
 | Formik | Supplier form, to [compare it with React Hook Form](../design/forms-comparison.md) |
+| Claude API | Smart search: a phrase becomes product filters. Without a key, [simple rules](../design/ai-interface.md) do the work |
 | Tailwind CSS and shadcn/ui | Our own design tokens. [Compared with Chakra UI and Material UI](../design/ui-libraries-evaluation.md) |
 | Turborepo and pnpm | Several apps and packages in one repository |
 
@@ -113,7 +116,7 @@ If two people sell the last unit at the same time, the database runs one `UPDATE
 
 - Every endpoint validates its input with Zod, and the body cannot have unknown fields.
 - Every private endpoint calls `requireRole`. It reads the role from the database in every request, so a change of role or a deactivation works at once.
-- The sign-in uses bcrypt, gives the same message for any wrong data and blocks an email for the rest of the minute after 5 attempts. The session is an HttpOnly cookie, and writes from another origin are rejected.
+- The sign-in uses bcrypt, gives the same message for any wrong data and blocks an email for the rest of the minute after 5 attempts. The session is an HttpOnly cookie, and writes from another origin are rejected. Only the sites of `ALLOWED_ORIGINS` can read the API from another site (CORS).
 - The queries are parameterized (Prisma), also the two SQL queries of the dashboard.
 - An unexpected error answers a general message and a `requestId`. The detail stays in the server log.
 - The webhook checks an HMAC-SHA256 signature and a time limit of 5 minutes. A repeated event does not add stock twice.
@@ -126,11 +129,10 @@ CI runs lint, typecheck, unit tests and build in every pull request. The e2e tes
 
 | Work | Task |
 | --- | --- |
-| WebSocket alerts and live dashboard | IP-39, IP-48 |
-| Verification of the OWASP controls, CORS | IP-45 |
 | Decision about the 2 high advisories of `pnpm audit` | IP-46 |
-| AI search | IP-49 |
+| Manual check of the smart search with a real API key | IP-49 |
 | Deployment and public URL | IP-50 |
+| Presentation and rehearsal of the [demo](../process/demo-script.md) | IP-53 |
 
 ## 10. Conclusions
 
