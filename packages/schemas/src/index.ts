@@ -4,6 +4,7 @@ export * from "./category";
 export * from "./list-query";
 export * from "./movement";
 export * from "./product";
+export * from "./realtime";
 export * from "./supplier";
 export * from "./user";
 export * from "./webhook";

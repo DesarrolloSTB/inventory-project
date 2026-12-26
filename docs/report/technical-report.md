@@ -34,6 +34,8 @@ flowchart LR
   supplier[Supplier] -->|Signed webhook| web
   web --> db[(PostgreSQL)]
   web -->|SOAP| soap[apps/soap]
+  web -->|Events after a movement| realtime[apps/realtime]
+  realtime <-->|WebSocket| browser
   stock[Stock client] -->|gRPC| pricing[Pricing service<br/>apps/grpc]
 ```
 
@@ -60,7 +62,7 @@ Each strategy has one route, so the difference is easy to show ([ADR-0007](../ad
 | Webhook | The supplier confirms a delivery and the stock goes up | Done |
 | gRPC | The stock client asks prices to the pricing service | Done |
 | SOAP | Exchange rate, to show the price in euros | Done |
-| WebSocket | Low stock alerts | Pending (IP-39) |
+| WebSocket | Live stock and low stock alerts | Done |
 
 The contracts are in [docs/api-contracts](../api-contracts/README.md).
 
@@ -126,7 +128,6 @@ CI runs lint, typecheck, unit tests and build in every pull request. The e2e tes
 
 | Work | Task |
 | --- | --- |
-| WebSocket alerts and live dashboard | IP-39, IP-48 |
 | Verification of the OWASP controls, CORS | IP-45 |
 | Decision about the 2 high advisories of `pnpm audit` | IP-46 |
 | AI search | IP-49 |

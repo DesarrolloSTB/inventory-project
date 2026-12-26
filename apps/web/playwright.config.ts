@@ -12,9 +12,17 @@ export default defineConfig({
   workers: 1,
   timeout: 60_000, // `next dev` compiles each route the first time
   use: { baseURL: `http://localhost:${port}` },
-  webServer: {
-    command: "pnpm dev",
-    url: `http://localhost:${port}/api/health`,
-    reuseExistingServer: true,
-  },
+  webServer: [
+    {
+      command: "pnpm dev",
+      url: `http://localhost:${port}/api/health`,
+      reuseExistingServer: true,
+    },
+    {
+      command: "pnpm --filter @inventory/realtime start",
+      url: "http://localhost:4001/health",
+      env: { PORT: "4001" }, // PORT is for the web app
+      reuseExistingServer: true,
+    },
+  ],
 });

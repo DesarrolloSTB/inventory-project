@@ -8,17 +8,17 @@
 pnpm test               # Vitest: no database needed, also runs in CI
 pnpm db:up && pnpm db:migrate && pnpm db:seed
 pnpm --filter @inventory/web exec playwright install chromium   # only the first time
-pnpm e2e                # Playwright: starts the web app if it is not running
+pnpm e2e                # Playwright: starts the web app and the realtime service if they are not running
 ```
 
-The e2e tests use the seeded database of `.env`. Each run adds one delivery of 2 units to `SKU-001`. It also adds an OUT and an IN of the same quantity to `SKU-003` and `SKU-010`, so their stock does not change.
+The e2e tests use the seeded database of `.env`. Each run adds one delivery of 2 units to `SKU-001`. It also adds an OUT and an IN of the same quantity to `SKU-003`, `SKU-004` and `SKU-010`, so their stock does not change.
 
 ## Results (2026-12-25, local)
 
 | Command | Result |
 | --- | --- |
-| `pnpm test` | 161 passed: web 89, schemas 56, soap 10, grpc 6 |
-| `pnpm e2e` | 23 passed, PostgreSQL 16 with the seed |
+| `pnpm test` | 179 passed: web 96, schemas 56, realtime 11, soap 10, grpc 6 |
+| `pnpm e2e` | 25 passed, PostgreSQL 16 with the seed |
 
 ## What the tests prove
 
@@ -42,6 +42,9 @@ The e2e tests use the seeded database of `.env`. Each run adds one delivery of 2
 | `/about`, `/catalog` and `/catalog-static` are public; the badge shows strategy and time | `apps/web/tests/rendering.test.tsx` | Unit |
 | Private endpoints answer 401 without a session (MON-03) | `apps/web/tests/e2e/access.spec.ts` | E2E |
 | The public catalog shows only public fields (ADR-0007) | `apps/web/tests/e2e/access.spec.ts` | E2E |
+| An OUT in one browser shows the low stock alert in another one and refreshes its dashboard (RF-06, RF-07) | `apps/web/tests/e2e/realtime.spec.ts` | E2E, two browsers |
+| `stock.low` is sent only when the stock crosses the minimum; a failure of the service does not affect the movement (RF-07) | `apps/web/tests/unit/realtime.test.ts` | Unit |
+| The realtime service needs the secret, a valid token and an allowed origin (MON-07) | `apps/realtime/tests/server.test.ts` | Unit, real sockets |
 | A delivery adds stock once; changed body 401; other supplier 403 | `apps/web/tests/e2e/webhook.spec.ts` | E2E |
 
 The negative stock test was checked by removing the rule from the code: the test failed.

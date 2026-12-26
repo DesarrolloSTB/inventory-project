@@ -13,6 +13,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@inventory/ui";
+import { useRealtime } from "@/hooks/use-realtime";
 import { signOutAction } from "@/modules/auth";
 import { useUiStore } from "@/stores/ui-store";
 import {
@@ -96,11 +97,15 @@ function UserBlock({ user }: { user: ShellUser }) {
  */
 export function AppShell({
   user,
+  realtimeUrl,
   children,
 }: {
   user: ShellUser;
+  /** Address of apps/realtime. Without it there are no live alerts. */
+  realtimeUrl?: string;
   children: React.ReactNode;
 }) {
+  useRealtime(realtimeUrl);
   const pathname = usePathname();
   const mobileNavOpen = useUiStore((s) => s.mobileNavOpen);
   const setMobileNavOpen = useUiStore((s) => s.setMobileNavOpen);

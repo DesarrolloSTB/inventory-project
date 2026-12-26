@@ -779,6 +779,27 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '500':
           $ref: '#/components/responses/InternalError'
+  /api/realtime/token:
+    get:
+      summary: Get a token for the realtime service
+      description: 'Roles: ADMIN, OPERATOR. The browser uses it to open the WebSocket (websocket-events.md).
+        It lasts 60 seconds.'
+      responses:
+        '200':
+          description: Token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                required:
+                - token
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /api/health:
     get:
       security: []

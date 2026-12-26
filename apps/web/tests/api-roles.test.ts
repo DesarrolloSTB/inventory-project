@@ -5,6 +5,7 @@ import * as movements from "@/app/api/movements/route";
 import * as movement from "@/app/api/movements/[id]/route";
 import * as products from "@/app/api/products/route";
 import * as product from "@/app/api/products/[id]/route";
+import * as realtimeToken from "@/app/api/realtime/token/route";
 import * as suppliers from "@/app/api/suppliers/route";
 import * as supplier from "@/app/api/suppliers/[id]/route";
 
@@ -63,6 +64,7 @@ describe("permission matrix of the REST API (RF-02, MON-03)", () => {
 
   it("answers 401 to everything without a session", async () => {
     for (const result of Object.values(await allStatuses())) expect(result).toEqual(only(401));
+    expect(await statuses([realtimeToken.GET])).toEqual(only(401));
   });
 
   it("lets OPERATOR read and register movements, and nothing else", async () => {

@@ -2,17 +2,26 @@
   "name": "@inventory/realtime",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "lint": "eslint src",
-    "typecheck": "tsc --noEmit"
+    "start": "tsx src/index.ts",
+    "lint": "eslint src tests",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@inventory/eslint-config": "workspace:*",
     "@inventory/typescript-config": "workspace:*",
     "@types/node": "^20",
     "eslint": "^9",
-    "tsx": "^4.23.15",
-    "typescript": "^5"
+    "socket.io-client": "^4.8.4",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@inventory/schemas": "workspace:*",
+    "socket.io": "^4.8.4",
+    "tsx": "^4.23.15"
   }
 }
