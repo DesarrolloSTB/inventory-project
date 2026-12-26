@@ -23,6 +23,7 @@ import type { ProductInput } from "@inventory/schemas";
 import { ConfirmDialog } from "@/components/feedback/confirm-dialog";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { canManageProducts, useCurrentUser } from "@/components/layout/current-user";
+import { RenderBadge } from "@/components/render-badge";
 import { ApiError } from "@/lib/api-client";
 import { errorMessage } from "@/lib/error-message";
 import { useProductFiltersStore } from "@/stores/product-filters-store";
@@ -141,14 +142,12 @@ export function ProductsView() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-xl font-semibold lg:text-2xl">Products</h1>
-          <span
-            className="rounded-sm border px-1.5 py-0.5 text-xs text-muted-foreground"
-            title="Client-side rendering: the list is loaded in the browser with TanStack Query"
-          >
-            CSR
-          </span>
+          <RenderBadge
+            strategy="CSR"
+            generatedAt={data ? new Date(products.dataUpdatedAt).toISOString() : undefined}
+          />
         </div>
         {isAdmin ? (
           <Button onClick={openCreate}>
