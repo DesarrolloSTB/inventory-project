@@ -13,7 +13,8 @@
         "SUPPLIER_WEBHOOK_SECRET",
         "SUPPLIER_WEBHOOK_SUPPLIER_ID",
         "SUPPLIER_WEBHOOK_USER_EMAIL",
-        "ALLOWED_ORIGINS"
+        "ALLOWED_ORIGINS",
+        "ANTHROPIC_API_KEY"
       ]
     },
     "dev": {

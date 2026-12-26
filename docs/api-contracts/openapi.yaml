@@ -779,6 +779,52 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '500':
           $ref: '#/components/responses/InternalError'
+  /api/ai/search:
+    post:
+      summary: Turn a phrase into product filters
+      description: 'Roles: ADMIN, OPERATOR. An empty text in the answer means no filter (docs/design/ai-interface.md).'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                text:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+              required:
+              - text
+            example:
+              text: low stock electronics
+      responses:
+        '200':
+          description: Filters for GET /api/products
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  q:
+                    type: string
+                  categoryId:
+                    type: string
+                  lowStock:
+                    type: boolean
+                required:
+                - q
+                - categoryId
+                - lowStock
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /api/realtime/token:
     get:
       summary: Get a token for the realtime service

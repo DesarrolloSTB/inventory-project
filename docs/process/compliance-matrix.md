@@ -81,7 +81,7 @@ El detalle de cada control está en [owasp-matrix.md](../security/owasp-matrix.m
 | Wireframes y tokens | Hecho | [ui-ux.md](../design/ui-ux.md) |
 | Mobile-first y modo oscuro persistente | Hecho | [accessibility-checklist.md](../design/accessibility-checklist.md) |
 | Microinteracciones y accesibilidad AA | Hecho en las pantallas que existen | [accessibility-checklist.md](../design/accessibility-checklist.md) |
-| Interfaz con IA en `/products` | Pendiente (IP-49) | — |
+| Interfaz con IA en `/products` | Hecho; falta la prueba manual con una clave real de la API | [ai-interface.md](../design/ai-interface.md), `apps/web/tests/unit/ai-search.test.ts`, `apps/web/tests/e2e/ai-search.spec.ts` |
 
 ## Entregables
 

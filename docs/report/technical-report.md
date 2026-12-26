@@ -92,6 +92,7 @@ If two people sell the last unit at the same time, the database runs one `UPDATE
 | Zustand | Filters of the product list, shared by three components |
 | React Hook Form | Product and movement forms |
 | Formik | Supplier form, to [compare it with React Hook Form](../design/forms-comparison.md) |
+| Claude API | Smart search: a phrase becomes product filters. Without a key, [simple rules](../design/ai-interface.md) do the work |
 | Tailwind CSS and shadcn/ui | Our own design tokens. [Compared with Chakra UI and Material UI](../design/ui-libraries-evaluation.md) |
 | Turborepo and pnpm | Several apps and packages in one repository |
 
@@ -129,7 +130,7 @@ CI runs lint, typecheck, unit tests and build in every pull request. The e2e tes
 | Work | Task |
 | --- | --- |
 | Decision about the 2 high advisories of `pnpm audit` | IP-46 |
-| AI search | IP-49 |
+| Manual check of the smart search with a real API key | IP-49 |
 | Deployment and public URL | IP-50 |
 
 ## 10. Conclusions

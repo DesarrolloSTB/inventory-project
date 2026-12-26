@@ -1,2 +1,2 @@
 // Public API for ai module
-export {};
+export { AiSearch } from "./ui/ai-search";
