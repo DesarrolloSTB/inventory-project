@@ -106,3 +106,4 @@ pnpm e2e
 - [OWASP matrix](docs/security/owasp-matrix.md) and [vulnerability review](docs/security/vulnerability-review.md)
 - [Test evidence](docs/testing/test-evidence.md)
 - [Git workflow](docs/process/git-workflow.md) and [Definition of Done](docs/process/definition-of-done.md)
+- [Demo script](docs/process/demo-script.md)
