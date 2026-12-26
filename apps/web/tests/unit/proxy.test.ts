@@ -39,4 +39,15 @@ describe("proxy", () => {
     const answer = await send("/api/public/products", { headers: { origin: "https://evil.example" } });
     expect(answer.status).toBe(200);
   });
+
+  it("allows only the sites of ALLOWED_ORIGINS in CORS, and never with the session (MON-07)", async () => {
+    vi.stubEnv("ALLOWED_ORIGINS", "https://app.example, https://other.example");
+    for (const method of ["GET", "OPTIONS"]) {
+      const headersFor = async (origin: string) =>
+        (await send("/api/public/products", { method, headers: { origin } })).headers;
+      expect((await headersFor("https://other.example")).get("access-control-allow-origin")).toBe("https://other.example");
+      expect((await headersFor("https://other.example")).get("access-control-allow-credentials")).toBeNull();
+      expect((await headersFor("https://evil.example")).get("access-control-allow-origin")).toBeNull();
+    }
+  });
 });

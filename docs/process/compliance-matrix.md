@@ -61,17 +61,17 @@ funcionan con sesión real.
 
 ## Unidad 4 — OWASP
 
-El detalle de cada control está en [owasp-matrix.md](../security/owasp-matrix.md). IP-45 hace la verificación final.
+El detalle de cada control está en [owasp-matrix.md](../security/owasp-matrix.md).
 
 | Control | Estado | Evidencia |
 |---|---|---|
 | MON-01 Validación en servidor | Hecho | `packages/schemas/tests/`, `apps/web/tests/api-roles.test.ts` |
 | MON-02 Autenticación | Hecho | `apps/web/tests/unit/login.test.ts`, `apps/web/tests/e2e/auth.spec.ts` |
 | MON-03 Autorización en servidor | Hecho | `apps/web/tests/unit/authz.test.ts`, `apps/web/tests/api-roles.test.ts`, `apps/web/tests/e2e/access.spec.ts` |
-| MON-04 Inyección | Hecho en el código; falta la prueba (IP-45) | Prisma parametrizado, sin `$queryRawUnsafe` |
-| MON-05 Secretos | Hecho | `.env` en `.gitignore`, `.env.example` sin valores reales |
+| MON-04 Inyección | Hecho | `apps/web/tests/e2e/security.spec.ts`; Prisma parametrizado, sin `$queryRawUnsafe` |
+| MON-05 Secretos | Hecho | `.env` en `.gitignore`, `.env.example` sin valores reales, `apps/web/tests/e2e/security.spec.ts` |
 | MON-06 Errores controlados | Hecho | `apps/web/tests/errors.test.ts` |
-| MON-07 CORS, CSRF y cookies | Parcial: la firma del webhook, el control de `Origin`, las cookies y el CORS de Socket.IO están hechos; falta CORS en la API (IP-45) | `apps/web/tests/unit/webhook-signature.test.ts`, `apps/web/tests/unit/proxy.test.ts`, `apps/realtime/tests/server.test.ts` |
+| MON-07 CORS, CSRF y cookies | Hecho | `apps/web/tests/e2e/security.spec.ts`, `apps/web/tests/unit/proxy.test.ts`, `apps/web/tests/unit/webhook-signature.test.ts`, `apps/realtime/tests/server.test.ts` |
 | MON-08 Dependencias | Parcial: `pnpm audit` da 2 altas, por decidir (IP-46) | [vulnerability-review.md](../security/vulnerability-review.md) |
 
 ## Unidad 5 — UI/UX

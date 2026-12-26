@@ -17,8 +17,8 @@ The e2e tests use the seeded database of `.env`. Each run adds one delivery of 2
 
 | Command | Result |
 | --- | --- |
-| `pnpm test` | 179 passed: web 96, schemas 56, realtime 11, soap 10, grpc 6 |
-| `pnpm e2e` | 25 passed, PostgreSQL 16 with the seed |
+| `pnpm test` | 180 passed: web 97, schemas 56, realtime 11, soap 10, grpc 6 |
+| `pnpm e2e` | 30 passed, PostgreSQL 16 with the seed |
 
 ## What the tests prove
 
@@ -40,6 +40,7 @@ The e2e tests use the seeded database of `.env`. Each run adds one delivery of 2
 | Movements appear in the history and change the stock; an OUT larger than the stock changes nothing (RF-03) | `apps/web/tests/e2e/crud.spec.ts` | E2E |
 | Rendering: `/about` keeps its time, `/dashboard` changes it, a product change updates `/catalog`, `/catalog-static` loads the data in the browser (ADR-0007) | `apps/web/tests/e2e/rendering.spec.ts` | E2E |
 | `/about`, `/catalog` and `/catalog-static` are public; the badge shows strategy and time | `apps/web/tests/rendering.test.tsx` | Unit |
+| Security headers, CORS, session cookie, SQL in the search and no password hash (MON-01, MON-02, MON-04, MON-05, MON-07) | `apps/web/tests/e2e/security.spec.ts` | E2E |
 | Private endpoints answer 401 without a session (MON-03) | `apps/web/tests/e2e/access.spec.ts` | E2E |
 | The public catalog shows only public fields (ADR-0007) | `apps/web/tests/e2e/access.spec.ts` | E2E |
 | An OUT in one browser shows the low stock alert in another one and refreshes its dashboard (RF-06, RF-07) | `apps/web/tests/e2e/realtime.spec.ts` | E2E, two browsers |
