@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import type { ApiErrorBody } from "@inventory/schemas";
 import { auth } from "@/auth";
 
@@ -15,8 +15,12 @@ function isForeignOrigin(request: Request): boolean {
 /**
  * Runs before the routes of `matcher` (Next.js 16 calls Middleware "Proxy").
  * It is only the first filter: lib/authz.ts decides who can see or change data.
+ *
+ * It calls `auth()` and does not use the wrapper `auth((request) => ...)`: the
+ * wrapper renews the session cookie in every answer, so an answer that arrives
+ * after "Sign out" (a prefetched link) would open the session again.
  */
-export const proxy = auth((request) => {
+export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
   if (pathname.startsWith("/api/")) {
@@ -25,11 +29,11 @@ export const proxy = auth((request) => {
     return NextResponse.json(body, { status: 403 }); // CSRF (MON-07)
   }
 
-  if (request.auth) return NextResponse.next();
+  if (await auth()) return NextResponse.next();
   const login = new URL("/login", request.nextUrl);
   login.searchParams.set("callbackUrl", pathname + search);
   return NextResponse.redirect(login);
-});
+}
 
 export const config = {
   matcher: [

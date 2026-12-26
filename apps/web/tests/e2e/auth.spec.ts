@@ -46,3 +46,24 @@ test("OPERATOR gets 403 when creating products or users, and cannot see the user
   await page.goto("/users");
   await expect(page.getByText("You do not have permission to see this page.")).toBeVisible();
 });
+
+test("an answer that arrives after sign-out does not open the session again (RF-01)", async ({ page }) => {
+  await signIn(page, "ADMIN");
+  let release = () => {};
+  const signedOut = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/products?late", async (route) => {
+    const response = await route.fetch(); // the server answers while the session is open
+    await signedOut;
+    await route.fulfill({ response });
+  });
+  const sent = page.waitForRequest("**/products?late");
+  const received = page.waitForResponse("**/products?late");
+  await page.evaluate(() => void fetch("/products?late"));
+  await sent;
+
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.waitForURL("**/login");
+  release();
+  await received;
+  expect((await page.request.get("/api/products")).status()).toBe(401);
+});
