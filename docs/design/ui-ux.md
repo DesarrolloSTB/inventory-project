@@ -157,6 +157,7 @@ Mobile (list of cards)               Desktop (table)
 ```
 
 - Filters live in the `inventory-filters-store` (ADR-0005) and are sent to `GET /api/products` (RF-05).
+- Above the filters, a smart search field turns a phrase into filters ([ai-interface.md](ai-interface.md), IP-49).
 - Low stock is shown with the text "LOW STOCK", not only with color.
 - Edit and Delete are visible only for ADMIN. Delete asks for confirmation; a 409 shows
   "This product has movements and cannot be deleted. Deactivate it instead."

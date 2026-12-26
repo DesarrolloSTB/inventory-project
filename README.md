@@ -14,7 +14,7 @@ Group project of Web Programming, seventh semester: Esteban Narváez, Bruno Samp
 | Interface | Tailwind CSS, shadcn/ui, TanStack Query, Zustand, React Hook Form, Formik |
 | Validation | Zod, the same schemas in the browser and on the server |
 | Data | PostgreSQL 16, Prisma 7 |
-| Communication | REST, GraphQL, webhook, gRPC, SOAP; WebSocket in progress (IP-39) |
+| Communication | REST, GraphQL, WebSocket (Socket.IO), webhook, gRPC, SOAP |
 | Quality | Vitest, Playwright, ESLint, GitHub Actions |
 | Monorepo | Turborepo and pnpm workspaces |
 
@@ -39,6 +39,7 @@ pnpm dev                # web and services
 | Web | <http://localhost:3000> |
 | Health check | <http://localhost:3000/api/health> |
 | GraphiQL (development only) | <http://localhost:3000/api/graphql> |
+| WebSocket, health check | <http://localhost:4001/health> |
 | SOAP, WSDL | <http://localhost:4003/exchange?wsdl> |
 | gRPC pricing service | `localhost:50051` |
 
@@ -69,6 +70,8 @@ pnpm webhook:send SKU-001 10   # signed delivery of the supplier: the stock goes
 pnpm grpc:client               # asks the prices to the gRPC service
 ```
 
+WebSocket: sign in with two browsers, leave one in `/dashboard` and register an OUT of 2 units of `SKU-004` in the other. The first one shows a low stock alert ([contract](docs/api-contracts/websocket-events.md)). It needs `REALTIME_INTERNAL_SECRET` in `.env`; copy the line from `.env.example` if your file is older.
+
 ## Checks
 
 ```bash
@@ -84,7 +87,7 @@ pnpm e2e
 | Folder | Content |
 | --- | --- |
 | `apps/web` | Next.js app. One folder per domain in `src/modules/` |
-| `apps/realtime` | WebSocket service (IP-39, not ready) |
+| `apps/realtime` | WebSocket service: live stock and low stock alerts |
 | `apps/grpc` | gRPC pricing service and stock client |
 | `apps/soap` | SOAP exchange rate service |
 | `packages/db` | Prisma schema, migrations, seed and client |
