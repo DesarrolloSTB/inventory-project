@@ -38,6 +38,7 @@ Role changes and deactivation must invalidate or recheck stale session privilege
 | Users | `/users`, `/api/users` | ADMIN lists, creates, edits and deactivates users. Admins cannot remove their own access, so the last one is never locked out |
 
 - A role change or a deactivation works at once, also in sessions that are already open.
+- Only sign-in and sign-out write the session cookie; the proxy only reads it. An answer that arrives after sign-out cannot open the session again. The 8 hours count from the sign-in.
 - Wrong email, wrong password and inactive user get the same message and take the same time.
 - After 5 attempts for one email in a minute, sign-in is blocked for the rest of that minute, also with the correct password. The count is in the memory of the server, so several instances would need a shared store.
 
