@@ -12,6 +12,7 @@
     "db:up": "docker compose up -d db",
     "db:generate": "turbo run db:generate",
     "db:migrate": "turbo run db:migrate",
+    "db:deploy": "turbo run db:deploy",
     "db:seed": "turbo run db:seed",
     "db:studio": "turbo run db:studio",
     "grpc:server": "pnpm --filter @inventory/grpc server",
