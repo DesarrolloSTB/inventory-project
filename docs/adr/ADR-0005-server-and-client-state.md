@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Proposed |
+| Status | Accepted |
 | Date | 2026-12-03 |
 | Jira | [IP-22](https://brunosapedro123.atlassian.net/browse/IP-22) (epic IP-6) |
 | Owner | Architect |
