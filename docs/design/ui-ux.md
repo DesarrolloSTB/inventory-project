@@ -157,6 +157,7 @@ Mobile (list of cards)               Desktop (table)
 ```
 
 - Filters live in the `inventory-filters-store` (ADR-0005) and are sent to `GET /api/products` (RF-05).
+- Above the filters, a smart search field turns a phrase into filters ([ai-interface.md](ai-interface.md), IP-49).
 - Low stock is shown with the text "LOW STOCK", not only with color.
 - Edit and Delete are visible only for ADMIN. Delete asks for confirmation; a 409 shows
   "This product has movements and cannot be deleted. Deactivate it instead."
@@ -229,7 +230,7 @@ Mobile                               Desktop
 New / Edit: small dialog with one field "Name *" and [Cancel] [Save].
 ```
 
-- OPERATOR sees the list without buttons. Delete of a category with products shows the 409 message.
+- OPERATOR sees the list without buttons. Delete of a category with products shows the 409 message inside the dialog. Suppliers work the same way.
 
 ### S7. Suppliers `/suppliers` (form with Formik)
 
@@ -243,7 +244,7 @@ Mobile                               Desktop
 | | [Edit] [Delete]            | |   +-----------------------------------------------+
 | +----------------------------+ |
 +--------------------------------+
-Form: Name *, Email, Phone, [Cancel] [Save supplier]
+Form: Name *, RUC, Email, Phone, [Cancel] [Save supplier]
 ```
 
 ### S8. Users `/users` (ADMIN only)
@@ -256,10 +257,11 @@ Mobile                               Desktop
 | ana@inv.ec        Active       |   | Ana Perez   ana@inv.ec     OPERATOR  Yes      |
 | [Edit] [Deactivate]            |   | ...                        [Edit][Deactivate] |
 +--------------------------------+   +-----------------------------------------------+
-Form: Name *, Email *, Role * (ADMIN / OPERATOR), Password * (min 12), Active.
+Form: Name *, Email *, Role * (ADMIN / OPERATOR), Password * (min 12).
 ```
 
-- An OPERATOR who opens `/users` by URL sees "You do not have permission to see this page" (403 from the server).
+- An OPERATOR who opens `/users` by URL sees "You do not have permission to see this page", and `/api/users` answers 403.
+- When editing, an empty password keeps the current one. Deactivate asks for confirmation; nobody can deactivate their own user.
 
 ### S9 and S10. Public catalog `/catalog` (ISR) and `/catalog-static` (Jamstack)
 
@@ -280,6 +282,7 @@ Mobile                               Desktop (3-4 column grid)
 
 - Only public fields: name, SKU, price, stock (API contract 6.1). No sign-in.
 - `/catalog-static` shows "Jamstack" in the badge and a skeleton while the browser loads the data.
+- As built (IP-44): one page with the first 100 active products, without Prev / Next, because `?page=` would make `/catalog` dynamic. S9, S10 and S11 share a top bar with links to the three pages, "Open the app" and the theme toggle.
 
 ### S11. About `/about` (SSG)
 
@@ -291,6 +294,8 @@ Mobile                               Desktop (3-4 column grid)
 | Link: Public catalog           |
 +--------------------------------+
 ```
+
+- As built (IP-44): it also has a table with links to the five rendering routes.
 
 ## 4. Design tokens
 
@@ -417,7 +422,7 @@ From shadcn/ui (ADR-0009), copied into `packages/ui`, plus a few app components.
 | `AppShell` (sidebar + top bar + drawer) | app | S2 to S8 |
 | `ThemeToggle` | app | Top bar |
 | `FilterBar` | app | S3 |
-| `Pagination` | app | S3, S5, S9, S10 |
+| `Pagination` | app | S3, S5 |
 | `EmptyState` | app | All lists |
 | `ErrorState` (message + Retry) | app | All lists (RF-10) |
 | `ConfirmDialog` | app | Delete and deactivate |

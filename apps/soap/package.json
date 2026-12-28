@@ -2,10 +2,12 @@
   "name": "@inventory/soap",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "lint": "eslint src",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@inventory/eslint-config": "workspace:*",
@@ -13,6 +15,10 @@
     "@types/node": "^20",
     "eslint": "^9",
     "tsx": "^4.23.15",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "soap": "^1.15.0"
   }
 }

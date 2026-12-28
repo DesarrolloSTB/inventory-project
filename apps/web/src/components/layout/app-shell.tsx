@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { LogOutIcon, MenuIcon } from "lucide-react";
 import {
   Button,
-  buttonVariants,
   cn,
   Sheet,
   SheetContent,
@@ -14,6 +13,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@inventory/ui";
+import { useRealtime } from "@/hooks/use-realtime";
+import { signOutAction } from "@/modules/auth";
 import { useUiStore } from "@/stores/ui-store";
 import {
   getNavItemsForRole,
@@ -76,17 +77,16 @@ function UserBlock({ user }: { user: ShellUser }) {
         </span>
         <span> · {user.role}</span>
       </p>
-      {/* TODO(IP-32): replace with the Auth.js signOut server action. */}
-      <Link
-        href="/login"
-        className={cn(
-          buttonVariants({ variant: "ghost" }),
-          "min-h-11 w-full border border-sidebar-border text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring lg:min-h-9",
-        )}
-      >
-        <LogOutIcon aria-hidden="true" />
-        Sign out
-      </Link>
+      <form action={signOutAction}>
+        <Button
+          type="submit"
+          variant="ghost"
+          className="min-h-11 w-full border border-sidebar-border text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring lg:min-h-9"
+        >
+          <LogOutIcon aria-hidden="true" />
+          Sign out
+        </Button>
+      </form>
     </div>
   );
 }
@@ -97,11 +97,15 @@ function UserBlock({ user }: { user: ShellUser }) {
  */
 export function AppShell({
   user,
+  realtimeUrl,
   children,
 }: {
   user: ShellUser;
+  /** Address of apps/realtime. Without it there are no live alerts. */
+  realtimeUrl?: string;
   children: React.ReactNode;
 }) {
+  useRealtime(realtimeUrl);
   const pathname = usePathname();
   const mobileNavOpen = useUiStore((s) => s.mobileNavOpen);
   const setMobileNavOpen = useUiStore((s) => s.setMobileNavOpen);

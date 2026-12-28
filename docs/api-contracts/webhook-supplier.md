@@ -26,3 +26,22 @@ Validate a positive integer quantity and confirm the product belongs to the conf
 | 409 | The event ID already exists with a different product or quantity, or the product is inactive. |
 
 Error bodies use `{ "error": "...", "requestId": "..." }`.
+
+## Configuration
+
+| Variable | Use |
+| --- | --- |
+| `SUPPLIER_WEBHOOK_SECRET` | Shared key of the signature. |
+| `SUPPLIER_WEBHOOK_SUPPLIER_ID` | The supplier that sends the events. The seed creates TecnoAndes S.A. with the id of `.env.example`. |
+| `SUPPLIER_WEBHOOK_USER_EMAIL` | The service user, author of the movements. The seed creates it inactive and without a valid password, so nobody can sign in with it. |
+
+## Try it
+
+With the web app and the database running:
+
+```bash
+pnpm webhook:send SKU-001 10            # 201, the stock goes up by 10
+pnpm webhook:send SKU-001 10 event-1    # run it twice: 201 and then 200, the stock goes up once
+pnpm webhook:send SKU-001 10 --tamper   # 401, the body changed after signing
+pnpm webhook:send SKU-007 10            # 403, the product of another supplier
+```

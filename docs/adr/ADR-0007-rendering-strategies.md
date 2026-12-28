@@ -71,6 +71,14 @@ with the strategy name and the time the HTML was generated.
 
 IP-10 explains this in more detail in `docs/architecture/rendering-map.md`.
 
+### Implementation note (IP-44)
+
+The project enables `cacheComponents` in Next.js 16, so `export const dynamic` and `export const revalidate`
+do not exist. The decision is the same, but the code uses `connection()` inside `<Suspense>` (SSR) and
+`"use cache"` with `cacheLife` and `cacheTag` (SSG and ISR). In the output of `next build`, `/dashboard`
+and `/products` are `◐` (partial prerender), not `ƒ`. The real code is in
+[rendering-map.md](../architecture/rendering-map.md).
+
 ## Alternatives considered
 
 | Alternative | Why we did not choose it |

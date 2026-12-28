@@ -6,7 +6,7 @@ services:
       POSTGRES_PASSWORD: inventory
       POSTGRES_DB: inventory
     ports:
-      - "5432:5432"
+      - "${DB_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
 
@@ -37,7 +37,7 @@ services:
       - .:/app
     command: sh -c "corepack enable && pnpm --filter @inventory/soap dev"
     ports:
-      - "4002:4002"
+      - "4003:4003"
     profiles: ["services"]
 
 volumes:

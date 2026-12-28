@@ -1,21 +1,15 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
 import { PencilIcon, PlusIcon, RefreshCwIcon, Trash2Icon } from "lucide-react";
 import {
   Button,
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
-  Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Skeleton,
   Table,
   TableBody,
@@ -26,25 +20,30 @@ import {
   toast,
 } from "@inventory/ui";
 import type { ProductInput } from "@inventory/schemas";
+import { ConfirmDialog } from "@/components/feedback/confirm-dialog";
+import { EmptyState } from "@/components/feedback/empty-state";
 import { canManageProducts, useCurrentUser } from "@/components/layout/current-user";
+import { RenderBadge } from "@/components/render-badge";
 import { ApiError } from "@/lib/api-client";
-import { MOCK_SUPPLIERS } from "@/lib/mock-catalog";
+import { errorMessage } from "@/lib/error-message";
+import { AiSearch } from "@/modules/ai";
+import { useProductFiltersStore } from "@/stores/product-filters-store";
 import {
   useCategories,
   useCreateProduct,
   useDeleteProduct,
   useProducts,
+  useSuppliers,
   useUpdateProduct,
   type Product,
   type ProductListParams,
 } from "../api";
+import { FiltersBar } from "./filters-bar";
+import { LowStockBadge } from "./low-stock-badge";
+import { Pagination } from "./pagination";
 import { ProductForm } from "./product-form";
 
 const PAGE_SIZE = 20;
-const ALL_CATEGORIES = "__all__";
-
-type Filters = Required<Pick<ProductListParams, "q" | "categoryId" | "lowStock">>;
-const NO_FILTERS: Filters = { q: "", categoryId: "", lowStock: false };
 
 /** The form edits only the input fields; stock changes only with movements. */
 function toFormValues(product: Product): ProductInput {
@@ -58,18 +57,6 @@ function toFormValues(product: Product): ProductInput {
   };
 }
 
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : "Something went wrong. Try again.";
-}
-
-function LowStockBadge() {
-  return (
-    <span className="inline-flex items-center rounded-sm bg-warning px-1.5 py-0.5 text-xs font-medium text-warning-foreground">
-      LOW STOCK
-    </span>
-  );
-}
-
 /**
  * S3 Products (docs/design/ui-ux.md): CSR route of ADR-0007.
  * The list and the categories come from TanStack Query (ADR-0005). Create,
@@ -79,24 +66,33 @@ export function ProductsView() {
   const user = useCurrentUser();
   const isAdmin = canManageProducts(user.role);
 
-  // TODO(IP-33): move the filters to inventory-filters-store (ADR-0005).
-  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
-  const [page, setPage] = useState(1);
+  const q = useProductFiltersStore((s) => s.q);
+  const categoryId = useProductFiltersStore((s) => s.categoryId);
+  const lowStock = useProductFiltersStore((s) => s.lowStock);
+  const page = useProductFiltersStore((s) => s.page);
+  const setPage = useProductFiltersStore((s) => s.setPage);
+  const resetFilters = useProductFiltersStore((s) => s.resetFilters);
+
   const params: ProductListParams = {
     page,
     pageSize: PAGE_SIZE,
-    ...(filters.q.trim() ? { q: filters.q.trim() } : {}),
-    ...(filters.categoryId ? { categoryId: filters.categoryId } : {}),
-    ...(filters.lowStock ? { lowStock: true } : {}),
+    ...(q.trim() ? { q: q.trim() } : {}),
+    ...(categoryId ? { categoryId } : {}),
+    ...(lowStock ? { lowStock: true } : {}),
   };
-  const hasFilters = Boolean(filters.q.trim() || filters.categoryId || filters.lowStock);
+  const hasFilters = Boolean(q.trim() || categoryId || lowStock);
 
   const products = useProducts(params);
   const categories = useCategories();
+  const suppliers = useSuppliers();
 
   const categoryOptions = useMemo(
     () => (categories.data?.items ?? []).map((c) => ({ value: c.id, label: c.name })),
     [categories.data],
+  );
+  const supplierOptions = useMemo(
+    () => (suppliers.data?.items ?? []).map((s) => ({ value: s.id, label: s.name })),
+    [suppliers.data],
   );
   const categoryName = (id: string) => categories.data?.items.find((c) => c.id === id)?.name ?? "—";
 
@@ -107,11 +103,6 @@ export function ProductsView() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
   const [deleting, setDeleting] = useState<Product | null>(null);
-
-  function updateFilters(next: Partial<Filters>) {
-    setFilters((current) => ({ ...current, ...next }));
-    setPage(1);
-  }
 
   function openCreate() {
     setEditing(null);
@@ -142,20 +133,22 @@ export function ProductsView() {
   const items = data?.items ?? [];
   const total = data?.total ?? 0;
   const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const firstShown = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
-  const lastShown = Math.min(page * PAGE_SIZE, total);
+
+  useEffect(() => {
+    if (data && !products.isPlaceholderData && page > lastPage) {
+      setPage(lastPage);
+    }
+  }, [data, products.isPlaceholderData, page, lastPage, setPage]);
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-xl font-semibold lg:text-2xl">Products</h1>
-          <span
-            className="rounded-sm border px-1.5 py-0.5 text-xs text-muted-foreground"
-            title="Client-side rendering: the list is loaded in the browser with TanStack Query"
-          >
-            CSR
-          </span>
+          <RenderBadge
+            strategy="CSR"
+            generatedAt={data ? new Date(products.dataUpdatedAt).toISOString() : undefined}
+          />
         </div>
         {isAdmin ? (
           <Button onClick={openCreate}>
@@ -165,51 +158,14 @@ export function ProductsView() {
         ) : null}
       </div>
 
+      <AiSearch />
+
       {/* Filters (RF-05) */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <Input
-          type="search"
-          aria-label="Search name or SKU"
-          placeholder="Search name or SKU"
-          value={filters.q}
-          onChange={(event) => updateFilters({ q: event.target.value })}
-          className="sm:max-w-xs"
-        />
-        <Select
-          items={[{ value: ALL_CATEGORIES, label: "All categories" }, ...categoryOptions]}
-          value={filters.categoryId || ALL_CATEGORIES}
-          onValueChange={(value) =>
-            updateFilters({ categoryId: !value || value === ALL_CATEGORIES ? "" : String(value) })
-          }
-          disabled={categories.isPending}
-        >
-          <SelectTrigger aria-label="Category" className="sm:w-48">
-            <SelectValue placeholder="All categories" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL_CATEGORIES}>All categories</SelectItem>
-            {categoryOptions.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            className="size-4 accent-primary"
-            checked={filters.lowStock}
-            onChange={(event) => updateFilters({ lowStock: event.target.checked })}
-          />
-          Low stock only
-        </label>
-        {products.isFetching && !products.isPending ? (
-          <span role="status" className="text-xs text-muted-foreground sm:ml-auto">
-            Updating...
-          </span>
-        ) : null}
-      </div>
+      <FiltersBar
+        categories={categoryOptions}
+        categoriesLoading={categories.isPending}
+        isFetching={products.isFetching && !products.isPending}
+      />
 
       {products.isPending ? (
         <ProductsSkeleton />
@@ -226,12 +182,9 @@ export function ProductsView() {
           </Button>
         </div>
       ) : items.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed p-10 text-center">
-          <p className="font-medium">
-            {hasFilters ? "No products match your filters" : "There are no products yet"}
-          </p>
+        <EmptyState title={hasFilters ? "No products match your filters" : "There are no products yet"}>
           {hasFilters ? (
-            <Button variant="outline" onClick={() => updateFilters(NO_FILTERS)}>
+            <Button variant="outline" onClick={resetFilters}>
               Clear filters
             </Button>
           ) : isAdmin ? (
@@ -240,7 +193,7 @@ export function ProductsView() {
               New product
             </Button>
           ) : null}
-        </div>
+        </EmptyState>
       ) : (
         <>
           {/* Mobile: cards */}
@@ -248,7 +201,12 @@ export function ProductsView() {
             {items.map((product) => (
               <li key={product.id} className="flex flex-col gap-2 rounded-xl border bg-card p-4">
                 <div className="flex items-start justify-between gap-2">
-                  <span className="font-medium">{product.name}</span>
+                  <Link
+                    href={`/products/${product.id}`}
+                    className="flex min-h-11 items-center font-medium underline underline-offset-4"
+                  >
+                    {product.name}
+                  </Link>
                   {product.stock <= product.minStock ? <LowStockBadge /> : null}
                 </div>
                 <span className="text-sm text-muted-foreground">
@@ -286,7 +244,11 @@ export function ProductsView() {
                 {items.map((product) => (
                   <TableRow key={product.id}>
                     <TableCell className="font-mono text-xs">{product.sku}</TableCell>
-                    <TableCell>{product.name}</TableCell>
+                    <TableCell>
+                      <Link href={`/products/${product.id}`} className="underline underline-offset-4">
+                        {product.name}
+                      </Link>
+                    </TableCell>
                     <TableCell>{categoryName(product.categoryId)}</TableCell>
                     <TableCell className="text-right">${product.price}</TableCell>
                     <TableCell className="text-right">
@@ -307,29 +269,7 @@ export function ProductsView() {
             </Table>
           </div>
 
-          <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
-            <span>
-              Showing {firstShown}-{lastShown} of {total}
-            </span>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => p - 1)}
-              >
-                Prev
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page >= lastPage}
-                onClick={() => setPage((p) => p + 1)}
-              >
-                Next
-              </Button>
-            </div>
-          </div>
+          <Pagination total={total} pageSize={PAGE_SIZE} />
         </>
       )}
 
@@ -348,8 +288,7 @@ export function ProductsView() {
             <ProductForm
               key={editing?.id ?? "new"}
               categories={categoryOptions}
-              // TODO(IP-38): load suppliers with a ["suppliers"] query.
-              suppliers={MOCK_SUPPLIERS}
+              suppliers={supplierOptions}
               defaultValues={editing ? toFormValues(editing) : undefined}
               submit={
                 editing
@@ -364,29 +303,16 @@ export function ProductsView() {
         </DialogContent>
       </Dialog>
 
-      {/* Delete confirmation */}
-      <Dialog open={deleting !== null} onOpenChange={(open) => (open ? null : setDeleting(null))}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Delete {deleting?.sku}?</DialogTitle>
-            <DialogDescription>
-              {deleting?.name} will be removed. This cannot be undone.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setDeleting(null)}
-              disabled={deleteMutation.isPending}
-            >
-              Cancel
-            </Button>
-            <Button variant="destructive" onClick={confirmDelete} disabled={deleteMutation.isPending}>
-              {deleteMutation.isPending ? "Deleting..." : "Delete"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        open={deleting !== null}
+        title={`Delete ${deleting?.sku ?? "product"}?`}
+        description={`${deleting?.name ?? "The product"} will be removed. This cannot be undone.`}
+        confirmLabel="Delete"
+        pendingLabel="Deleting..."
+        pending={deleteMutation.isPending}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleting(null)}
+      />
     </div>
   );
 }

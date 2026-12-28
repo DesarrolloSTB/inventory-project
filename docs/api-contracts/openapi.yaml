@@ -201,7 +201,7 @@ paths:
                   items:
                     type: array
                     items:
-                      $ref: '#/components/schemas/Category'
+                      $ref: '#/components/schemas/CategoryListItem'
                   page:
                     type: integer
                     minimum: 1
@@ -503,7 +503,7 @@ paths:
                   items:
                     type: array
                     items:
-                      $ref: '#/components/schemas/Movement'
+                      $ref: '#/components/schemas/MovementListItem'
                   page:
                     type: integer
                     minimum: 1
@@ -779,6 +779,73 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '500':
           $ref: '#/components/responses/InternalError'
+  /api/ai/search:
+    post:
+      summary: Turn a phrase into product filters
+      description: 'Roles: ADMIN, OPERATOR. An empty text in the answer means no filter (docs/design/ai-interface.md).'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                text:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+              required:
+              - text
+            example:
+              text: low stock electronics
+      responses:
+        '200':
+          description: Filters for GET /api/products
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  q:
+                    type: string
+                  categoryId:
+                    type: string
+                  lowStock:
+                    type: boolean
+                required:
+                - q
+                - categoryId
+                - lowStock
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/realtime/token:
+    get:
+      summary: Get a token for the realtime service
+      description: 'Roles: ADMIN, OPERATOR. The browser uses it to open the WebSocket (websocket-events.md).
+        It lasts 60 seconds.'
+      responses:
+        '200':
+          description: Token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                required:
+                - token
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /api/health:
     get:
       security: []
@@ -955,6 +1022,17 @@ components:
       - id
       - name
       - createdAt
+    CategoryListItem:
+      allOf:
+      - $ref: '#/components/schemas/Category'
+      - type: object
+        properties:
+          productCount:
+            type: integer
+            minimum: 0
+            description: Products of the category. It can be deleted only when this is 0.
+        required:
+        - productCount
     SupplierInput:
       type: object
       properties:
@@ -1087,6 +1165,32 @@ components:
       - userId
       - externalId
       - createdAt
+    MovementListItem:
+      allOf:
+      - $ref: '#/components/schemas/Movement'
+      - type: object
+        description: Names for the history. OPERATOR cannot read /api/users, so they come here.
+        properties:
+          product:
+            type: object
+            properties:
+              sku:
+                type: string
+              name:
+                type: string
+            required:
+            - sku
+            - name
+          user:
+            type: object
+            properties:
+              name:
+                type: string
+            required:
+            - name
+        required:
+        - product
+        - user
     UserInput:
       type: object
       properties:
@@ -1106,6 +1210,7 @@ components:
         password:
           type: string
           minLength: 12
+          maxLength: 72
       required:
       - email
       - name
@@ -1131,6 +1236,7 @@ components:
         password:
           type: string
           minLength: 12
+          maxLength: 72
       additionalProperties: false
       minProperties: 1
     User:

@@ -20,6 +20,7 @@ function Toaster({ position = "bottom-right", ...props }: ToasterProps) {
           "--normal-text": "var(--popover-foreground)",
           "--normal-border": "var(--border)",
           "--border-radius": "var(--radius-lg)",
+          "--warning-text": "var(--warning)", // the color of Sonner has too little contrast (AA)
         } as React.CSSProperties
       }
       {...props}
