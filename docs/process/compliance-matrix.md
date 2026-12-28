@@ -7,7 +7,7 @@ estructura real: un monorepo Turborepo con `apps/*` y `packages/*` (ADR-0012).
 - `apps/realtime`, `apps/grpc`, `apps/soap`: servicios independientes.
 - `packages/db`, `packages/schemas`, `packages/ui`, `packages/typescript-config`, `packages/eslint-config`: código y configuración compartidos.
 
-**Estado al 2026-12-26 (rama `dev`).** *Hecho*: está en el código y se probó. *Parcial*: falta la parte
+**Estado al 2026-12-28 (rama `dev`).** *Hecho*: está en el código y se probó. *Parcial*: falta la parte
 indicada. *Pendiente*: no existe todavía. El inicio de sesión y los roles (IP-37) ya
 funcionan con sesión real.
 
@@ -72,7 +72,7 @@ El detalle de cada control está en [owasp-matrix.md](../security/owasp-matrix.m
 | MON-05 Secretos | Hecho | `.env` en `.gitignore`, `.env.example` sin valores reales, `apps/web/tests/e2e/security.spec.ts` |
 | MON-06 Errores controlados | Hecho | `apps/web/tests/errors.test.ts` |
 | MON-07 CORS, CSRF y cookies | Hecho | `apps/web/tests/e2e/security.spec.ts`, `apps/web/tests/unit/proxy.test.ts`, `apps/web/tests/unit/webhook-signature.test.ts`, `apps/realtime/tests/server.test.ts` |
-| MON-08 Dependencias | Parcial: `pnpm audit` da 2 altas, por decidir (IP-46) | [vulnerability-review.md](../security/vulnerability-review.md) |
+| MON-08 Dependencias | Hecho: 0 en producción; 2 altas solo en herramientas de desarrollo, aceptadas con su motivo | [vulnerability-review.md](../security/vulnerability-review.md) |
 
 ## Unidad 5 — UI/UX
 
@@ -89,7 +89,7 @@ El detalle de cada control está en [owasp-matrix.md](../security/owasp-matrix.m
 |---|---|---|
 | README y `.env.example` | Hecho | [README.md](../../README.md), `.env.example` |
 | Aplicación desplegada | Pendiente (IP-50); se puede ejecutar en local | [README.md](../../README.md) |
-| Informe técnico | Borrador | [technical-report.md](../report/technical-report.md) |
+| Informe técnico | Hecho; falta la URL pública (IP-50) | [technical-report.md](../report/technical-report.md) |
 | Evidencias de pruebas | Hecho | [test-evidence.md](../testing/test-evidence.md) |
 | Presentación y defensa | Parcial: guion hecho; faltan la presentación y el ensayo (IP-53) | [demo-script.md](demo-script.md) |
 
