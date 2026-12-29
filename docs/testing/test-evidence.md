@@ -50,7 +50,7 @@ The "Actual" column is the result of 2026-12-26. The files are in `apps/web/test
 | TC-18 | MON-04 | Search `' OR 1=1 --` | 0 products: it is only text | Pass | `e2e/security.spec.ts` |
 | TC-19 | MON-05 | Read the users as ADMIN; run `git ls-files` | No password hash; only `.env.example` in Git | Pass | `e2e/security.spec.ts`, manual |
 | TC-20 | MON-07 | Read and write from another origin; check headers and cookie | No CORS permission, 403, headers present, cookie HttpOnly and SameSite=Lax | Pass | `e2e/security.spec.ts`, `unit/proxy.test.ts`, `apps/realtime/tests/server.test.ts` |
-| TC-21 | MON-08 | Run `pnpm audit --prod` and `pnpm audit` | No high or critical finding without a decision | 0 in production; 2 high in development tools, decision in review (IP-46) | Manual |
+| TC-21 | MON-08 | Run `pnpm audit --prod` and `pnpm audit` | No high or critical finding without a decision | Pass on 2026-12-28: 0 in production; 2 high only in development tools, [accepted with a reason](../security/vulnerability-review.md) | Manual |
 | TC-22 | Unit 2 | Reload the five rendering routes and change a product | Each strategy behaves as in [rendering-map.md](../architecture/rendering-map.md) | Pass | `e2e/rendering.spec.ts`, `rendering.test.tsx` |
 | TC-23 | Unit 5 | Search "low stock office supplies" with the smart search | The filters change and the user can edit them | Pass with the rules; not tested with a real API key | `e2e/ai-search.spec.ts`, `unit/ai-search.test.ts` |
 

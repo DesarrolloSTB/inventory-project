@@ -1,6 +1,6 @@
 # Technical report
 
-Jira: [IP-51](https://brunosapedro123.atlassian.net/browse/IP-51) · State of `dev` on 2026-12-26
+Jira: [IP-51](https://brunosapedro123.atlassian.net/browse/IP-51) · State of `dev` on 2026-12-28
 
 Authors: Esteban Narváez, Bruno Sampedro and Luis Daniel Tumbaco.
 
@@ -119,6 +119,7 @@ If two people sell the last unit at the same time, the database runs one `UPDATE
 - The sign-in uses bcrypt, gives the same message for any wrong data and blocks an email for the rest of the minute after 5 attempts. The session is an HttpOnly cookie, and writes from another origin are rejected. Only the sites of `ALLOWED_ORIGINS` can read the API from another site (CORS).
 - The queries are parameterized (Prisma), also the two SQL queries of the dashboard.
 - An unexpected error answers a general message and a `requestId`. The detail stays in the server log.
+- `pnpm audit` finds nothing in the production dependencies. It finds 2 high advisories in the Prisma command line, a development tool. We accepted them and the reason is in the [vulnerability review](../security/vulnerability-review.md).
 - The webhook checks an HMAC-SHA256 signature and a time limit of 5 minutes. A repeated event does not add stock twice.
 
 ## 8. Tests
@@ -129,7 +130,6 @@ CI runs lint, typecheck, unit tests and build in every pull request. The e2e tes
 
 | Work | Task |
 | --- | --- |
-| Decision about the 2 high advisories of `pnpm audit` | IP-46 |
 | Manual check of the smart search with a real API key | IP-49 |
 | Deployment and public URL | IP-50 |
 | Presentation and rehearsal of the [demo](../process/demo-script.md) | IP-53 |
