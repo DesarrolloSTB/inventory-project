@@ -24,8 +24,11 @@ vi.mock("@/modules/categories/server", () => ({
 }));
 vi.mock("@/modules/dashboard/server", () => ({ getInventorySummary: vi.fn(), getLowStockProducts: vi.fn() }));
 
-async function ask(text: unknown) {
-  const request = new Request("http://test/api/ai/chat", { method: "POST", body: JSON.stringify({ text }) });
+async function ask(text: unknown, screen?: string) {
+  const request = new Request("http://test/api/ai/chat", {
+    method: "POST",
+    body: JSON.stringify(screen ? { text, screen } : { text }),
+  });
   const response = await POST(request, {});
   return { status: response.status, body: await response.json() };
 }
@@ -77,6 +80,15 @@ describe("POST /api/ai/chat", () => {
     expect(mocks.listProducts).toHaveBeenCalledWith({ page: 1, pageSize: 20, lowStock: true, categoryId: "office-id" });
     const { sku, name, price, stock, minStock, active } = product;
     expect(toolResult()).toEqual({ items: [{ sku, name, price, stock, minStock, active }], page: 1, total: 1 });
+  });
+
+  it("sends a validated current-screen context to the model", async () => {
+    says("This is the product list.");
+    expect(await ask("What am I looking at?", "products")).toEqual({
+      status: 200,
+      body: { answer: "This is the product list." },
+    });
+    expect(sentBody(0).messages[0].content).toContain("Current screen: Products: the searchable inventory list");
   });
 
   it("never sends contact data of suppliers, or users and reasons of movements", async () => {
@@ -132,6 +144,7 @@ describe("POST /api/ai/chat", () => {
 
   it("needs a session and a text of 1 to 500 characters", async () => {
     for (const text of ["", "   ", "x".repeat(501), 5]) expect((await ask(text)).status).toBe(400);
+    expect((await ask("hi", "not-a-screen")).status).toBe(400);
     mocks.signedIn = false;
     expect((await ask("hi")).status).toBe(401);
     expect(mocks.fetch).not.toHaveBeenCalled();

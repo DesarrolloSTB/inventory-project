@@ -14,6 +14,7 @@ import {
   SheetTitle,
 } from "@inventory/ui";
 import { useRealtime } from "@/hooks/use-realtime";
+import { AssistantWidget } from "@/modules/ai";
 import { signOutAction } from "@/modules/auth";
 import { useUiStore } from "@/stores/ui-store";
 import {
@@ -173,7 +174,7 @@ export function AppShell({
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 p-4 outline-none md:p-6"
+          className="flex-1 p-4 pb-24 outline-none md:p-6 md:pb-24"
         >
           {children}
         </main>
@@ -201,6 +202,8 @@ export function AppShell({
           </div>
         </SheetContent>
       </Sheet>
+
+      <AssistantWidget pathname={pathname} />
     </div>
   );
 }

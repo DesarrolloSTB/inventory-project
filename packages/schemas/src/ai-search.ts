@@ -12,9 +12,38 @@ export const aiSearchFiltersSchema = z.strictObject({
   lowStock: z.boolean(),
 });
 
-/** Body of `POST /api/ai/chat`: one question about the inventory. */
+export const aiChatScreenSchema = z.enum([
+  "dashboard",
+  "products",
+  "product-detail",
+  "product-form",
+  "movements",
+  "movement-form",
+  "categories",
+  "suppliers",
+  "users",
+  "other",
+]);
+
+export type AiChatScreen = z.infer<typeof aiChatScreenSchema>;
+
+export const AI_CHAT_SCREEN_LABELS: Record<AiChatScreen, string> = {
+  dashboard: "Dashboard",
+  products: "Products",
+  "product-detail": "Product details",
+  "product-form": "New product",
+  movements: "Movements",
+  "movement-form": "New movement",
+  categories: "Categories",
+  suppliers: "Suppliers",
+  users: "Users",
+  other: "Inventory",
+};
+
+/** Body of `POST /api/ai/chat`: one question and its current app screen. */
 export const aiChatInputSchema = z.strictObject({
   text: z.string().trim().min(1, "Write a question").max(500, "Use 500 characters or less"),
+  screen: aiChatScreenSchema.optional(),
 });
 
 export type AiChatInput = z.infer<typeof aiChatInputSchema>;

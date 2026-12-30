@@ -12,5 +12,7 @@ export function AppToaster() {
   // The persisted theme is only known in the browser; render "system" on the server.
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
 
-  return <Toaster theme={mounted ? theme : "system"} />;
+  // Above the floating assistant button, which is in the same corner.
+  const offset = { bottom: 96 };
+  return <Toaster theme={mounted ? theme : "system"} offset={offset} mobileOffset={offset} />;
 }

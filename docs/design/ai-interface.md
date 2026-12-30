@@ -39,13 +39,22 @@ The tests check these phrases with the rules. The calls to Qwen are tested with 
 - Only the first 100 categories are used.
 - With a key, the phrase and the category names leave our server and go to Groq. Do not write personal data in the search.
 
-# Assistant in `/assistant`
+# Assistant available on every signed-in screen
 
-The user asks a question about the inventory and Qwen answers with data of the database. It can only read.
+The floating assistant opens from the avatar button labeled "Need help?" in the lower-right corner of every
+authenticated screen. The panel remains open while navigating between modules. There is no separate assistant
+page. Esc closes the panel. It can only read inventory data.
 
-1. The browser sends the question to `POST /api/ai/chat`. It needs a session (ADMIN or OPERATOR).
-2. Qwen receives the question and a closed list of queries, and chooses which ones to use.
-3. The server checks the arguments with Zod, runs the query and sends the result to Qwen, which writes the answer. There are at most 3 requests to Qwen per question.
+1. The panel stays mounted in the authenticated app shell while the user moves between screens.
+2. The browser sends the question and a validated screen identifier to `POST /api/ai/chat`. It needs a session
+   (ADMIN or OPERATOR).
+3. Qwen receives the screen description and a closed list of queries, and chooses which ones to use.
+4. The server checks the arguments with Zod, runs the query and sends the result to Qwen, which writes the answer.
+   There are at most 3 requests to Qwen per question.
+
+The screen context identifies the current module, such as Dashboard or Movements. It does not include unsaved form
+values, selected rows, or client-side filters; the assistant must not claim to see that state. Inventory facts still
+come from the server-side read-only tools.
 
 | Rule | Where |
 | --- | --- |

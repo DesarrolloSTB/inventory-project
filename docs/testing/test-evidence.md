@@ -53,7 +53,7 @@ The "Actual" column is the result of 2026-12-26. The files are in `apps/web/test
 | TC-21 | MON-08 | Run `pnpm audit --prod` and `pnpm audit` | No high or critical finding without a decision | Pass on 2026-12-28: 0 in production; 2 high only in development tools, [accepted with a reason](../security/vulnerability-review.md) | Manual |
 | TC-22 | Unit 2 | Reload the five rendering routes and change a product | Each strategy behaves as in [rendering-map.md](../architecture/rendering-map.md) | Pass | `e2e/rendering.spec.ts`, `rendering.test.tsx` |
 | TC-23 | Unit 5 | Search "low stock office supplies" with the smart search | The filters change and the user can edit them | Pass with the rules; also checked by hand with Qwen on 2026-12-29 | `e2e/ai-search.spec.ts`, `unit/ai-search.test.ts` |
-| TC-24 | Unit 5 | Ask the assistant which products are low, the inventory value, and the passwords of the users | Real data for the first two, and no access for the third | Pass on 2026-12-29 with Qwen, PostgreSQL and the production build | Manual, `unit/ai-chat.test.ts`, `e2e/ai-chat.spec.ts` |
+| TC-24 | Unit 5 | Ask the assistant which products are low, the inventory value, and the passwords of the users | Real data for the first two, and no access for the third | Pass on 2026-12-29 with Qwen, PostgreSQL and the production build | Manual, `unit/ai-chat.test.ts`, `e2e/assistant-widget.spec.ts` |
 
 TC-07 was also checked in the opposite way: without the rule in the code, the test failed.
 
