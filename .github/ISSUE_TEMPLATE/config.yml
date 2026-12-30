@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Jira project IP (planned work)
+    url: https://brunosapedro123.atlassian.net/jira/software/projects/IP/boards/43
+    about: New tasks and user stories are created in Jira, not as GitHub issues.

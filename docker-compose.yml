@@ -1,0 +1,58 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: inventory
+      POSTGRES_PASSWORD: inventory
+      POSTGRES_DB: inventory
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  realtime:
+    image: node:22-alpine
+    working_dir: /app
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/apps/realtime/node_modules
+      - /app/packages/schemas/node_modules
+    command: sh -c "corepack enable && pnpm install --frozen-lockfile --prod --filter @inventory/realtime... && pnpm --filter @inventory/realtime dev"
+    ports:
+      - "4001:4001"
+    profiles: ["services"]
+
+  grpc:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/apps/grpc/node_modules
+      - /app/packages/eslint-config/node_modules
+      - /app/packages/typescript-config/node_modules
+    command: sh -c "corepack enable && pnpm install --frozen-lockfile --filter @inventory/grpc... && pnpm --filter @inventory/grpc dev"
+    ports:
+      - "50051:50051"
+    profiles: ["services"]
+
+  soap:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/apps/soap/node_modules
+      - /app/packages/eslint-config/node_modules
+      - /app/packages/typescript-config/node_modules
+    command: sh -c "corepack enable && pnpm install --frozen-lockfile --filter @inventory/soap... && pnpm --filter @inventory/soap dev"
+    ports:
+      - "4003:4003"
+    profiles: ["services"]
+
+volumes:
+  pgdata:
