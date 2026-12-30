@@ -22,6 +22,7 @@ The screens cover exactly the routes in the plan (IP-8, IP-10). Nothing else is 
 | S6 | Categories | `/categories` | CSR | ADMIN (OPERATOR read only) | RF-03 |
 | S7 | Suppliers | `/suppliers` | CSR | ADMIN (OPERATOR read only) | RF-03, RF-04 (Formik) |
 | S8 | Users | `/users` | CSR | ADMIN only | RF-02 |
+| S12 | Assistant ([ai-interface.md](ai-interface.md)) | `/assistant` | CSR | ADMIN, OPERATOR | Unit 5 |
 | S9 | Public catalog | `/catalog` | ISR | Public | ADR-0007 |
 | S10 | Static catalog | `/catalog-static` | Jamstack | Public | ADR-0007 |
 | S11 | About | `/about` | SSG | Public | ADR-0007 |
@@ -33,7 +34,7 @@ Breakpoints (Tailwind): **mobile** first (360 px), `md` 768 px (tablet), `lg` 10
 
 ## 2. Layout (app shell)
 
-Private screens (S2 to S8) share one layout (`apps/web/src/app/(dashboard)/layout.tsx`, IP-29).
+Private screens (S2 to S8 and S12) share one layout (`apps/web/src/app/(dashboard)/layout.tsx`, IP-29).
 
 Mobile (360 px): top bar with a menu button; the menu opens as a full-height drawer.
 
