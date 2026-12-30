@@ -13,9 +13,15 @@ services:
   realtime:
     image: node:22-alpine
     working_dir: /app
+    env_file:
+      - path: .env
+        required: false
     volumes:
       - .:/app
-    command: sh -c "corepack enable && pnpm --filter @inventory/realtime dev"
+      - /app/node_modules
+      - /app/apps/realtime/node_modules
+      - /app/packages/schemas/node_modules
+    command: sh -c "corepack enable && pnpm install --frozen-lockfile --prod --filter @inventory/realtime... && pnpm --filter @inventory/realtime dev"
     ports:
       - "4001:4001"
     profiles: ["services"]
@@ -25,7 +31,11 @@ services:
     working_dir: /app
     volumes:
       - .:/app
-    command: sh -c "corepack enable && pnpm --filter @inventory/grpc dev"
+      - /app/node_modules
+      - /app/apps/grpc/node_modules
+      - /app/packages/eslint-config/node_modules
+      - /app/packages/typescript-config/node_modules
+    command: sh -c "corepack enable && pnpm install --frozen-lockfile --filter @inventory/grpc... && pnpm --filter @inventory/grpc dev"
     ports:
       - "50051:50051"
     profiles: ["services"]
@@ -35,7 +45,11 @@ services:
     working_dir: /app
     volumes:
       - .:/app
-    command: sh -c "corepack enable && pnpm --filter @inventory/soap dev"
+      - /app/node_modules
+      - /app/apps/soap/node_modules
+      - /app/packages/eslint-config/node_modules
+      - /app/packages/typescript-config/node_modules
+    command: sh -c "corepack enable && pnpm install --frozen-lockfile --filter @inventory/soap... && pnpm --filter @inventory/soap dev"
     ports:
       - "4003:4003"
     profiles: ["services"]

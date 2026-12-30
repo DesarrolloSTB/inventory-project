@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: inventory-realtime
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: pnpm install --frozen-lockfile --prod --filter @inventory/realtime...
+    startCommand: pnpm --filter @inventory/realtime start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: REALTIME_INTERNAL_SECRET
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false

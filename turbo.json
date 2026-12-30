@@ -39,8 +39,13 @@
     "db:migrate": {
       "cache": false
     },
+    "db:deploy": {
+      "cache": false,
+      "passThroughEnv": ["DATABASE_URL"]
+    },
     "db:seed": {
-      "cache": false
+      "cache": false,
+      "passThroughEnv": ["DATABASE_URL", "SEED_ADMIN_PASSWORD", "SEED_OPERATOR_PASSWORD"]
     },
     "db:studio": {
       "cache": false,

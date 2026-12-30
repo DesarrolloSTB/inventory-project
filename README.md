@@ -48,7 +48,7 @@ pnpm dev                # web and services
 
 ### Services in Docker
 
-Docker Compose can run the services instead of `pnpm dev`. They use the `node_modules` of the project, so run `pnpm install` first. The web app always runs with pnpm.
+Docker Compose can run the services instead of `pnpm dev`. Each service container installs its own Linux dependencies inside container volumes without modifying the host `node_modules`, and `realtime` reads `.env` if present. The web app always runs with pnpm (run `pnpm install` first).
 
 ```bash
 docker compose --profile services up -d
@@ -109,4 +109,5 @@ pnpm e2e
 - [OWASP matrix](docs/security/owasp-matrix.md) and [vulnerability review](docs/security/vulnerability-review.md)
 - [Test evidence](docs/testing/test-evidence.md)
 - [Git workflow](docs/process/git-workflow.md) and [Definition of Done](docs/process/definition-of-done.md)
+- [Deployment guide](docs/process/deployment.md)
 - [Demo script](docs/process/demo-script.md)
