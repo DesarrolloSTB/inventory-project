@@ -66,5 +66,6 @@ export const config = {
     "/categories/:path*",
     "/suppliers/:path*",
     "/users/:path*",
+    "/assistant/:path*",
   ],
 };
