@@ -4,7 +4,7 @@
 
 ## Status
 
-PROPOSED — acceptance requires Sprint 1 retrospective.
+ACCEPTED
 
 ## Context
 

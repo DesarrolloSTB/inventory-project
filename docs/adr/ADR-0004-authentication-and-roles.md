@@ -4,7 +4,7 @@
 
 ## Status
 
-PROPOSED — retrospective approval pending.
+ACCEPTED
 
 ## Context
 
