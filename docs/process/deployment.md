@@ -111,7 +111,7 @@ Values are never stored in Git; configure them in each platform's dashboard or i
 | `SUPPLIER_WEBHOOK_SECRET` | — | — | Required | HMAC-SHA256 secret for `POST /api/webhooks/supplier` |
 | `SUPPLIER_WEBHOOK_SUPPLIER_ID` | — | — | Required | Supplier UUID created by seed (`0b7f3c1e-5a64-4d2b-9c88-1f2e3d4c5b6a`) |
 | `SUPPLIER_WEBHOOK_USER_EMAIL` | — | — | Required | Inactive webhook user email (`webhook@inventory.example`) |
-| `ANTHROPIC_API_KEY` | — | — | Optional | Enables Claude smart search in `/products`; falls back to rules if unset |
+| `GROQ_API_KEY` | — | — | Optional | Enables Qwen (Groq) for the smart search in /products and for /assistant. Without it, the search uses rules and the assistant answers 503. |
 | `SOAP_URL` | — | — | Leave unset | Local-only SOAP service (`apps/soap`); see limits below |
 | `PORT` | — | Set by Render | — | Injected automatically by Render |
 | `NODE_VERSION` | — | `22` (`render.yaml`) | Project settings (22) | Matches Node.js 22 used in CI |
