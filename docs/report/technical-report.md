@@ -92,7 +92,7 @@ If two people sell the last unit at the same time, the database runs one `UPDATE
 | Zustand | Filters of the product list, shared by three components |
 | React Hook Form | Product and movement forms |
 | Formik | Supplier form, to [compare it with React Hook Form](../design/forms-comparison.md) |
-| Claude API | Smart search: a phrase becomes product filters. Without a key, [simple rules](../design/ai-interface.md) do the work |
+| Qwen on the Groq API | Smart search: a phrase becomes product filters. Without a key, [simple rules](../design/ai-interface.md) do the work. The assistant answers questions and can only read |
 | Tailwind CSS and shadcn/ui | Our own design tokens. [Compared with Chakra UI and Material UI](../design/ui-libraries-evaluation.md) |
 | Turborepo and pnpm | Several apps and packages in one repository |
 
@@ -130,7 +130,6 @@ CI runs lint, typecheck, unit tests and build in every pull request. The e2e tes
 
 | Work | Task |
 | --- | --- |
-| Manual check of the smart search with a real API key | IP-49 |
 | Deployment and public URL | IP-50 |
 | Presentation and rehearsal of the [demo](../process/demo-script.md) | IP-53 |
 

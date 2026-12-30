@@ -14,7 +14,7 @@
         "SUPPLIER_WEBHOOK_SUPPLIER_ID",
         "SUPPLIER_WEBHOOK_USER_EMAIL",
         "ALLOWED_ORIGINS",
-        "ANTHROPIC_API_KEY"
+        "GROQ_API_KEY"
       ]
     },
     "dev": {

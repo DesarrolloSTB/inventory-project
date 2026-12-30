@@ -12,5 +12,12 @@ export const aiSearchFiltersSchema = z.strictObject({
   lowStock: z.boolean(),
 });
 
+/** Body of `POST /api/ai/chat`: one question about the inventory. */
+export const aiChatInputSchema = z.strictObject({
+  text: z.string().trim().min(1, "Write a question").max(500, "Use 500 characters or less"),
+});
+
+export type AiChatInput = z.infer<typeof aiChatInputSchema>;
+export type AiChatAnswer = { answer: string };
 export type AiSearchInput = z.infer<typeof aiSearchInputSchema>;
 export type AiSearchFilters = z.infer<typeof aiSearchFiltersSchema>;

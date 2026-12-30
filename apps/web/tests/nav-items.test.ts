@@ -19,6 +19,7 @@ describe("getNavItemsForRole", () => {
       "Movements",
       "Categories",
       "Suppliers",
+      "Assistant",
     ]);
   });
 });

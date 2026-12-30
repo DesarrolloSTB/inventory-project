@@ -3,10 +3,12 @@ import { listCategories } from "@/modules/categories/server";
 import { filtersFromModel } from "./model";
 import { filtersFromRules } from "./rules";
 
-/** Text to product filters: Claude when there is an API key, and the rules without it or if it fails. */
+export { answerQuestion } from "./chat";
+
+/** Text to product filters: Qwen when there is an API key, and the rules without it or if it fails. */
 export async function searchFilters(text: string): Promise<AiSearchFilters> {
   const { items: categories } = await listCategories({ page: 1, pageSize: 100 });
-  if (process.env.ANTHROPIC_API_KEY) {
+  if (process.env.GROQ_API_KEY) {
     try {
       return await filtersFromModel(text, categories);
     } catch (error) {

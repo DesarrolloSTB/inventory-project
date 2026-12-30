@@ -3,6 +3,7 @@ import {
   ArrowLeftRightIcon,
   LayoutDashboardIcon,
   PackageIcon,
+  SparklesIcon,
   TagsIcon,
   TruckIcon,
   UsersIcon,
@@ -25,6 +26,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/movements", label: "Movements", icon: ArrowLeftRightIcon },
   { href: "/categories", label: "Categories", icon: TagsIcon },
   { href: "/suppliers", label: "Suppliers", icon: TruckIcon },
+  { href: "/assistant", label: "Assistant", icon: SparklesIcon },
   // Hidden for OPERATOR only for usability; the server still answers 403 (RF-02, IP-37).
   { href: "/users", label: "Users", icon: UsersIcon, roles: ["ADMIN"] },
 ];

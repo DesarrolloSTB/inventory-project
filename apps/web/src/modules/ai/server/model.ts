@@ -1,10 +1,7 @@
-import Anthropic from "@anthropic-ai/sdk";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { aiSearchFiltersSchema, type AiSearchFilters } from "@inventory/schemas";
 import { z } from "zod";
+import { askGroq } from "./groq";
 import type { CategoryOption } from "./rules";
-
-const TIMEOUT_MS = 10_000;
 
 /** What the model answers. It knows the names of the categories, not their ids. */
 const answerSchema = z.object({
@@ -13,21 +10,30 @@ const answerSchema = z.object({
   lowStock: z.boolean().describe("True only if the user asks for products with low stock."),
 });
 
-/** Asks Claude for the filters. The answer is checked with Zod before anyone uses it. */
+/** Asks Qwen (on Groq) for the filters. The answer is checked with Zod before anyone uses it. */
 export async function filtersFromModel(text: string, categories: CategoryOption[]): Promise<AiSearchFilters> {
-  const client = new Anthropic({ timeout: TIMEOUT_MS, maxRetries: 0 }); // the rules are the plan B
-  const message = await client.messages.parse({
-    model: "claude-opus-5-6",
-    max_tokens: 4000,
-    output_config: { effort: "low", format: zodOutputFormat(answerSchema) },
-    system:
-      "You turn the search of an inventory user into filters. The user can write in any language. " +
-      "If the search names a category, do not repeat it in q. " +
-      `Categories: ${JSON.stringify(categories.map(({ name }) => name))}`,
-    messages: [{ role: "user", content: text }],
-  });
-  const answer = message.parsed_output;
-  if (message.stop_reason !== "end_turn" || !answer) throw new Error(`No usable answer: ${message.stop_reason}`);
+  const { content } = await askGroq(
+    [
+      {
+        role: "system",
+        content:
+          "You turn the search of an inventory user into filters. The user can write in any language. " +
+          "Set category only if the user writes its name, in any language. Never guess it from the product. " +
+          "If the search names a category, do not repeat it in q. " +
+          'Write q in English and in singular: "chairs" is "chair". ' +
+          `Categories: ${JSON.stringify(categories.map(({ name }) => name))}`,
+      },
+      { role: "user", content: text },
+    ],
+    {
+      max_completion_tokens: 200, // the free plan rejects requests that reserve more than 1000 per minute
+      response_format: {
+        type: "json_schema",
+        json_schema: { name: "filters", strict: true, schema: z.toJSONSchema(answerSchema) },
+      },
+    },
+  );
+  const answer = answerSchema.parse(JSON.parse(content ?? ""));
 
   return aiSearchFiltersSchema.parse({
     q: answer.q,

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { signIn } from "./sign-in";
 
-const PAGES = ["/dashboard", "/products", "/movements", "/categories", "/suppliers", "/users", "/movements/new", "/catalog"];
+const PAGES = ["/dashboard", "/products", "/movements", "/categories", "/suppliers", "/users", "/assistant", "/movements/new", "/catalog"];
 
 for (const width of [360, 768, 1280]) {
   test(`the main pages fit in ${width} px without horizontal scroll (RF-08)`, async ({ page }) => {
