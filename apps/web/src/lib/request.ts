@@ -1,6 +1,23 @@
 import { z } from "zod";
 import { HttpError } from "./errors";
 
+function assertNoNullChar(value: unknown): void {
+  if (typeof value === "string") {
+    if (value.includes("\0")) throw new HttpError(400, "The text has a character that is not allowed");
+    return;
+  }
+  if (Array.isArray(value)) {
+    value.forEach(assertNoNullChar);
+    return;
+  }
+  if (value && typeof value === "object") {
+    for (const [key, entry] of Object.entries(value)) {
+      assertNoNullChar(key);
+      assertNoNullChar(entry);
+    }
+  }
+}
+
 /** Validates a JSON text (MON-01). `route()` answers 400 when it fails. */
 export function parseJson<T extends z.ZodType>(text: string, schema: T): z.output<T> {
   let body: unknown;
@@ -9,6 +26,7 @@ export function parseJson<T extends z.ZodType>(text: string, schema: T): z.outpu
   } catch {
     throw new HttpError(400, "The body is not valid JSON");
   }
+  assertNoNullChar(body);
   return schema.parse(body);
 }
 
@@ -19,7 +37,9 @@ export async function readBody<T extends z.ZodType>(request: Request, schema: T)
 
 /** Reads and validates the query string. */
 export function readQuery<T extends z.ZodType>(request: Request, schema: T): z.output<T> {
-  return schema.parse(Object.fromEntries(new URL(request.url).searchParams));
+  const query = Object.fromEntries(new URL(request.url).searchParams);
+  assertNoNullChar(query);
+  return schema.parse(query);
 }
 
 const idSchema = z.object({ id: z.uuid("The id is not valid") });
