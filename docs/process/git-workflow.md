@@ -9,7 +9,8 @@ every member from the first code task (IP-17) until the final delivery.
 
 | Branch | Purpose | Who writes to it |
 | --- | --- | --- |
-| `main` | Deliveries only. Every merge to `main` is a version we can present. | Pull request from `dev`, never a direct push |
+| `main` | Deliveries only. Every merge to `main` is a version we can present. | Pull request from `test`, never a direct push |
+| `test` | QA environment. Receives pull requests from `dev` only. | Pull request from `dev`; branch protection pending |
 | `dev` | Integration. All finished work lands here first. | Pull requests from `feature/*` and `fix/*` |
 | `feature/IP-<n>-<slug>` | One branch per Jira task. | The task owner |
 | `fix/IP-<n>-<slug>` | A bug found after the task was merged. | Whoever fixes it |
@@ -93,14 +94,17 @@ feat: Added forms. # no key, past tense, final period
 
 ## 4. Pull requests
 
-- Target branch: `dev` (only the delivery PR goes from `dev` to `main`).
+- Target branch: `dev` for feature and fix PRs. Delivery PRs go from `dev` to `test` (QA) and
+  from `test` to `main` (Prod).
 - Title: same format as a commit, for example `feat(forms): IP-31 add product and movement forms`.
 - Fill every section of [`.github/pull_request_template.md`](../../.github/pull_request_template.md).
 - At least **1 approval** from a teammate who did not write the code. The reviewer is the one named
   in the Jira task checklist ("PR revisado por ...").
 - CI must be green before the merge.
-- Merge with **Squash and merge** so `dev` keeps one clear commit per task. The squash commit
-  message follows section 3.
+- Merge feature/fix PRs to `dev` with **Squash and merge** so `dev` keeps one clear commit per
+  task. The squash commit message follows section 3.
+- Merge `dev` → `test` and `test` → `main` PRs with a **merge commit** (not squash), so the
+  long-lived branches do not diverge.
 - The author merges after the approval; the reviewer does not merge someone else's PR.
 
 ## 5. Issues

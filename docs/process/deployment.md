@@ -2,23 +2,35 @@
 
 Jira: [IP-50](https://brunosapedro123.atlassian.net/browse/IP-50) · Architecture: [ADR-0011](../adr/decision-log.md#adr-0011--despliegue-vercel--neon-con-respaldo-en-docker-compose-ip-28) · [ADR-0012](../adr/ADR-0012-modular-monolith-turborepo.md)
 
-The cloud deployment splits the system across three managed services, all linked to the `main` branch:
+The cloud deployment uses two separate environments (**QA** on `test` and **Prod** on `main`), while `dev` stays local only:
 
-- **Neon** (PostgreSQL 16): persistent database.
-- **Render** (`apps/realtime` via [`render.yaml`](../../render.yaml)): persistent WebSocket (Socket.IO) service.
-- **Vercel** (`apps/web`): Next.js 16 web application and Route Handlers.
+- **Neon** (PostgreSQL 16): one separate Neon project per environment.
+- **Render** (`apps/realtime`): persistent WebSocket (Socket.IO) service per environment (`render.yaml` for Prod; manual service for QA).
+- **Vercel** (`apps/web`): two separate Vercel projects from the same repository (Next.js 16 web application and Route Handlers).
 
 Per ADR-0011, `apps/soap` and `apps/grpc` run only locally and are not deployed to the cloud.
 
 ---
 
+## Environments
+
+| Environment | Branch | Purpose | Deployment |
+| --- | --- | --- | --- |
+| Local | `dev` | Integration of finished `feature/*` and `fix/*` branches | Local only (never deployed to the cloud) |
+| QA | `test` | Staging verification before production | Separate Neon project, manual Render service, Vercel QA project |
+| Prod | `main` | Live delivery environment | Separate Neon project, Render via `render.yaml`, Vercel Prod project |
+
+Promotion flow: `feature/*` / `fix/*` -> `dev` -> `test` (QA) -> `main` (Prod), always by pull request. Deploy and verify **QA** before promoting or deploying to **Prod**, and generate different secrets for each environment.
+
+---
+
 ## 1. Prepare Neon (database, migrations, and seed)
 
-1. Create a PostgreSQL 16 project in Neon.
-2. Copy **both** connection strings from the Neon dashboard:
+1. Create **one separate Neon project per environment** (one for QA, one for Prod). Do **not** use a Neon branch: a branch copies the parent database data, so `pnpm db:seed` does nothing when users already exist and QA would inherit the Prod passwords.
+2. Copy **both** connection strings from the Neon dashboard of that environment:
    - **Pooled connection string** (host contains `-pooler`, PgBouncer transaction mode): use this as `DATABASE_URL` in **Vercel** so serverless invocations share pooled connections.
    - **Direct (unpooled) connection string** (no `-pooler` in the host): use this locally as `DATABASE_URL` when running `pnpm db:deploy` and `pnpm db:seed`, because `prisma migrate deploy` uses DDL and advisory locks that require a direct PostgreSQL connection rather than a transaction-mode pooler.
-3. Generate the shared secrets locally (never commit them or paste them into docs):
+3. Generate **different** shared secrets locally for each environment (never commit them or paste them into docs):
 
    ```bash
    openssl rand -base64 32   # AUTH_SECRET
@@ -26,7 +38,7 @@ Per ADR-0011, `apps/soap` and `apps/grpc` run only locally and are not deployed 
    openssl rand -base64 32   # SUPPLIER_WEBHOOK_SECRET
    ```
 
-4. Run the Prisma migrations and initial seed from the repository root using Neon's **direct** connection string in your shell (do not put production credentials in `.env`):
+4. Run the Prisma migrations and initial seed from the repository root using that environment's **direct** connection string in your shell (do not put QA or Prod credentials in `.env`), then **close the terminal** afterwards so `DATABASE_URL` (and `SEED_*_PASSWORD`) do not leak into later local commands:
 
    ```bash
    export DATABASE_URL="postgresql://<user>:<password>@<endpoint>.<region>.aws.neon.tech/<db>?sslmode=require"
@@ -54,44 +66,48 @@ Per ADR-0011, `apps/soap` and `apps/grpc` run only locally and are not deployed 
 
 ## 2. Deploy `apps/realtime` on Render
 
-[`render.yaml`](../../render.yaml) defines one free Node 22 Web Service (`inventory-realtime`) watching the `main` branch:
+[`render.yaml`](../../render.yaml) stays for **Prod** and defines one free Node 22 Web Service (`inventory-realtime`) watching the `main` branch:
 
 - **Build command:** `pnpm install --frozen-lockfile --prod --filter @inventory/realtime...` (installs only `@inventory/realtime` and `@inventory/schemas`, keeps `tsx` from `dependencies`, and avoids running `packages/db`'s `prisma generate` postinstall where `prisma` is a `devDependency`).
 - **Start command:** `pnpm --filter @inventory/realtime start`
 - **Health check:** `/health` (Render sets `PORT` automatically).
+- **Node version:** `NODE_VERSION=22`.
 
-Steps:
+Steps (once for QA, then for Prod):
 
-1. In Render, create a new **Blueprint** (or Web Service) from the GitHub repository on branch `main`.
-2. In the service **Environment** settings, enter the two variables marked `sync: false` in `render.yaml`:
-   - `REALTIME_INTERNAL_SECRET`: the secret generated in Step 1.
-   - `ALLOWED_ORIGINS`: temporary placeholder (for example `http://localhost:3000`) until Vercel assigns the production URL; you will update this in Step 4.
+1. For **QA**, create a Render Web Service **by hand** from the GitHub repository on branch `test` with the exact same build command, start command, health check path (`/health`), and `NODE_VERSION=22`. For **Prod**, create a **Blueprint** (or Web Service) using [`render.yaml`](../../render.yaml) on branch `main`.
+2. In the service **Environment** settings of that environment, enter the two variables marked `sync: false` in `render.yaml`:
+   - `REALTIME_INTERNAL_SECRET`: the secret generated in Step 1 for that environment.
+   - `ALLOWED_ORIGINS`: temporary placeholder (for example `http://localhost:3000`) until Vercel assigns that environment's URL; you will update this in Step 4.
 3. Deploy and record the Render service URL (for example `https://inventory-realtime.onrender.com`), then verify `GET https://<render-url>/health` returns `{"status":"ok"}`.
 
 ---
 
 ## 3. Deploy `apps/web` on Vercel
 
-1. In Vercel, import the GitHub repository and set **Root Directory** to `apps/web`. Keep the **Production Branch** set to `main`.
-2. Leave the default Framework Preset (Next.js), Install Command (`pnpm install` from the monorepo root, which runs `packages/db`'s `prisma generate` postinstall), Build Command, and Output Directory (`.next`). No `apps/web/vercel.json` is needed because Vercel's defaults handle the monorepo layout, `apps/web/next.config.ts` transpiles `@inventory/ui`, `@inventory/schemas`, and `@inventory/db` via `transpilePackages`, and `turbo.json` already passes all build environment variables.
-3. Add the **Production** environment variables listed in the table below (`DATABASE_URL` must be Neon's **pooled** `-pooler` string; `REALTIME_URL` is the Render URL from Step 2). Leave `SOAP_URL` unset.
-4. Deploy and record the assigned Vercel production URL (for example `https://inventory-web.vercel.app`).
+Create **two Vercel projects** from the same GitHub repository (both with **Root Directory** set to `apps/web` and **Node.js Version** set to `22`): one for **QA** (**Production Branch** `test`) and one for **Prod** (**Production Branch** `main`).
+
+For each project:
+
+1. Leave the default Framework Preset (Next.js), Install Command (`pnpm install` from the monorepo root, which runs `packages/db`'s `prisma generate` postinstall), Build Command, and Output Directory (`.next`). No `apps/web/vercel.json` is needed because Vercel's defaults handle the monorepo layout, `apps/web/next.config.ts` transpiles `@inventory/ui`, `@inventory/schemas`, and `@inventory/db` via `transpilePackages`, and `turbo.json` already passes all build environment variables.
+2. Add the environment variables listed in Section 5 **only in the Production scope** of that project, so preview deployments of other branches have no database. Use that environment's pooled `DATABASE_URL` (`-pooler`), its own `REALTIME_URL` from Step 2, and its own secrets; leave `SOAP_URL` unset.
+3. Deploy and record the assigned Vercel URL (for example `https://inventory-web-qa.vercel.app` for QA or `https://inventory-web.vercel.app` for Prod).
 
 ---
 
 ## 4. Resolve the circular dependency (`ALLOWED_ORIGINS` and `REALTIME_URL`)
 
-Vercel and Render each need the other's URL:
+Vercel and Render each depend on the other's URL in each environment:
 
-- **Vercel** needs `REALTIME_URL` (the Render URL) to connect browsers and push `POST /events` updates, plus `ALLOWED_ORIGINS` (its own Vercel URL) for CORS and CSRF origin checks in `apps/web/src/proxy.ts`.
-- **Render** needs `ALLOWED_ORIGINS` (the exact Vercel origin, e.g. `https://inventory-web.vercel.app`, with no trailing slash) so Socket.IO CORS and `allowRequest` accept browser connections from Vercel.
+- **Vercel** needs `REALTIME_URL` (that environment's Render URL) to connect browsers and push `POST /events` updates. In `apps/web/src/proxy.ts`, the Vercel app already accepts writes (`POST`, `PATCH`, `DELETE`) from its own host (`URL.parse(origin)?.host !== request.headers.get("host")`), so `ALLOWED_ORIGINS` on Vercel is only needed for CORS (and cross-origin writes) from other origins.
+- **Render** needs `ALLOWED_ORIGINS` set to the exact Vercel origin of that environment (e.g., `https://inventory-web.vercel.app`, with no trailing slash), because `apps/realtime/src/server.ts` checks `cors.origin` and `allowRequest` before accepting WebSocket connections.
 
-To break the cycle cleanly:
+To break the cycle cleanly in each environment:
 
 1. Deploy **Render** first (with a placeholder `ALLOWED_ORIGINS`) to get `https://<render-url>`.
 2. Deploy **Vercel** with `REALTIME_URL=https://<render-url>` to get `https://<vercel-url>`.
-3. Set `ALLOWED_ORIGINS=https://<vercel-url>` (comma-separated if you add a custom domain) in **both** Vercel and Render.
-4. Redeploy **Render** (so `apps/realtime` reloads `ALLOWED_ORIGINS` at startup) and redeploy **Vercel** if `ALLOWED_ORIGINS` was added after the first build.
+3. Set `ALLOWED_ORIGINS=https://<vercel-url>` (comma-separated if you add a custom domain) on **Render** (and on **Vercel** only if other origins must call `/api/*` via CORS).
+4. Redeploy **Render** so `apps/realtime` reloads `ALLOWED_ORIGINS` at startup (and redeploy **Vercel** only if you changed `ALLOWED_ORIGINS` or `REALTIME_URL` after its first build).
 
 ---
 
@@ -104,11 +120,11 @@ Values are never stored in Git; configure them in each platform's dashboard or i
 | `DATABASE_URL` | Required (direct) | — | Required (pooled) | Direct URL for `db:deploy` / `db:seed`; `-pooler` URL for Vercel runtime |
 | `SEED_ADMIN_PASSWORD` | Required for seed | — | — | Initial password for `admin@inventory.example` |
 | `SEED_OPERATOR_PASSWORD` | Required for seed | — | — | Initial password for `operator@inventory.example` |
-| `AUTH_SECRET` | — | — | Required | Auth.js JWT cookie encryption key (`trustHost: true` is enabled in `auth.ts`) |
-| `REALTIME_URL` | — | — | Required | Public Render URL (e.g. `https://<render-url>`) |
-| `REALTIME_INTERNAL_SECRET` | — | Required (`sync: false`) | Required | Must match between Render and Vercel |
-| `ALLOWED_ORIGINS` | — | Required (`sync: false`) | Required | Exact Vercel origin(s), comma-separated, no trailing slash |
-| `SUPPLIER_WEBHOOK_SECRET` | — | — | Required | HMAC-SHA256 secret for `POST /api/webhooks/supplier` |
+| `AUTH_SECRET` | — | — | Required | Auth.js JWT cookie encryption key, unique per environment (`trustHost: true` is enabled in `auth.ts`) |
+| `REALTIME_URL` | — | — | Required | Public Render URL of that environment (e.g. `https://<render-url>`) |
+| `REALTIME_INTERNAL_SECRET` | — | Required (`sync: false`) | Required | Must match between Render and Vercel of that environment (different per environment) |
+| `ALLOWED_ORIGINS` | — | Required (`sync: false`) | Optional | Exact Vercel origin(s) for WebSocket on Render (no trailing slash); on Vercel, only for CORS from other origins (same-host writes already pass `proxy.ts`) |
+| `SUPPLIER_WEBHOOK_SECRET` | — | — | Required | HMAC-SHA256 secret for `POST /api/webhooks/supplier`, unique per environment |
 | `SUPPLIER_WEBHOOK_SUPPLIER_ID` | — | — | Required | Supplier UUID created by seed (`0b7f3c1e-5a64-4d2b-9c88-1f2e3d4c5b6a`) |
 | `SUPPLIER_WEBHOOK_USER_EMAIL` | — | — | Required | Inactive webhook user email (`webhook@inventory.example`) |
 | `GROQ_API_KEY` | — | — | Optional | Enables Qwen (Groq) for the smart search in /products and for the assistant. Without it, the search uses rules and the assistant answers 503. |
@@ -119,6 +135,8 @@ Values are never stored in Git; configure them in each platform's dashboard or i
 ---
 
 ## 6. Post-deploy verification checklist
+
+Deploy and verify **QA** (`test`) completely before deploying **Prod** (`main`). Run these checks on each environment:
 
 1. **Health checks**
    - `GET https://<vercel-url>/api/health` returns `{"status":"ok","db":"connected"}`.
