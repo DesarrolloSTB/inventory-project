@@ -841,10 +841,15 @@ paths:
                   type: string
                   minLength: 1
                   maxLength: 500
+                screen:
+                  description: The screen where the user is, as context for the answer
+                  type: string
+                  enum: [dashboard, products, product-detail, product-form, movements, movement-form, categories, suppliers, users, other]
               required:
               - text
             example:
               text: Which products are running low?
+              screen: products
       responses:
         '200':
           description: The answer, in plain text
