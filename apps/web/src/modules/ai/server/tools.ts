@@ -2,12 +2,14 @@ import { z } from "zod";
 import { listCategories } from "@/modules/categories/server";
 import { getInventorySummary, getLowStockProducts } from "@/modules/dashboard/server";
 import { listMovements } from "@/modules/movements/server";
-import { listProducts } from "@/modules/products/server";
+import { listProducts, listPublicProducts } from "@/modules/products/server";
 import { listSuppliers } from "@/modules/suppliers/server";
 
 const PAGE_SIZE = 20;
 const noInput = z.strictObject({});
 const pageInput = z.strictObject({ page: z.number().int().min(1).max(1000).default(1) });
+
+export type ToolMap = Record<string, { description: string; input: z.ZodType; run: (args: unknown) => Promise<unknown> }>;
 
 function tool<T extends z.ZodType>(description: string, input: T, run: (args: z.output<T>) => Promise<unknown>) {
   return { description, input, run: async (args: unknown) => run(input.parse(args)) };
@@ -18,7 +20,7 @@ function tool<T extends z.ZodType>(description: string, input: T, run: (args: z.
  * that read, and return only the fields that can leave our server (they go to
  * Groq). No users, no contact data of suppliers, no reasons of movements.
  */
-const TOOLS = {
+const TOOLS: ToolMap = {
   listProducts: tool(
     `Search products, ${PAGE_SIZE} per page. "total" counts every match. Prices are in USD.`,
     pageInput.extend({
@@ -76,17 +78,40 @@ const TOOLS = {
   ),
 };
 
+/** Public catalog toolset: active products with public fields only (no minStock, suppliers or movements). */
+export const PUBLIC_TOOLS: ToolMap = {
+  listPublicProducts: tool(
+    `Search active products in the public catalog, ${PAGE_SIZE} per page. Prices are in USD.`,
+    pageInput.extend({
+      search: z.string().trim().max(200).optional().describe("Part of the product name or SKU"),
+    }),
+    async ({ page, search }) => {
+      const { items, total } = await listPublicProducts({ page, pageSize: PAGE_SIZE, q: search });
+      return {
+        items: items.map(({ sku, name, price, stock }) => ({ sku, name, price, stock })),
+        page,
+        total,
+      };
+    },
+  ),
+};
+
+function definitionsFor(tools: ToolMap) {
+  return Object.entries(tools).map(([name, { description, input }]) => ({
+    type: "function",
+    function: { name, description, parameters: z.toJSONSchema(input, { io: "input" }) },
+  }));
+}
+
 /** The list that the model receives. */
-export const toolDefinitions = Object.entries(TOOLS).map(([name, { description, input }]) => ({
-  type: "function",
-  function: { name, description, parameters: z.toJSONSchema(input, { io: "input" }) },
-}));
+export const toolDefinitions = definitionsFor(TOOLS);
+export const publicToolDefinitions = definitionsFor(PUBLIC_TOOLS);
 
 /** Runs a query that the model asked for. A mistake of the model goes back to it; a database error is thrown. */
-export async function runTool(name: string, args: string): Promise<unknown> {
-  if (!Object.hasOwn(TOOLS, name)) return { error: "Unknown tool" };
+export async function runTool(name: string, args: string, tools: ToolMap = TOOLS): Promise<unknown> {
+  if (!Object.hasOwn(tools, name)) return { error: "Unknown tool" };
   try {
-    return await TOOLS[name as keyof typeof TOOLS].run(JSON.parse(args || "{}"));
+    return await tools[name].run(JSON.parse(args || "{}"));
   } catch (error) {
     if (error instanceof SyntaxError || error instanceof z.ZodError) return { error: "The arguments are not valid" };
     throw error;

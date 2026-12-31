@@ -95,7 +95,7 @@ and `/products` are `◐` (partial prerender), not `ƒ`. The real code is in
 - Negative: `/catalog` and `/catalog-static` show similar data in two ways; this is on purpose.
 - Negative: product mutations must remember to revalidate the `products` tag (checked in the PR
   review of IP-38 and IP-44).
-- Rule: `/api/public/products` is the only public endpoint; it never returns private fields.
+- Rule: `/api/public/products` and `/api/public/ai/chat` are the only public endpoints with catalog data; they never return private fields.
 
 ## Checklist
 

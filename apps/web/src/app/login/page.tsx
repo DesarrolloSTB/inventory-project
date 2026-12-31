@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -27,6 +28,12 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
           </Suspense>
         </CardContent>
       </Card>
+      <Link
+        href="/catalog"
+        className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+      >
+        Browse public catalog
+      </Link>
     </main>
   );
 }
