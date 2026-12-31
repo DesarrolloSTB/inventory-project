@@ -36,11 +36,11 @@ const PUBLIC_RULE =
   "You are on the public catalog. Only answer about active catalog products using the tool; " +
   "you cannot see suppliers, categories, movements, minimum stock, or total inventory value.";
 
-async function ask(messages: Message[], tools: ReturnType<typeof Array.from> | unknown[], canUseTools: boolean) {
+async function ask(messages: Message[], tools: typeof toolDefinitions, canUseTools: boolean) {
   try {
     return await askGroq(messages, {
       max_completion_tokens: 400, // the free plan allows 1000 per minute
-      tools: tools as typeof toolDefinitions,
+      tools,
       tool_choice: canUseTools ? "auto" : "none",
     });
   } catch (error) {

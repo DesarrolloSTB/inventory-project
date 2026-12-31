@@ -47,20 +47,20 @@ describe("POST /api/public/ai/chat", () => {
     expect(publicToolDefinitions.map((tool) => tool.function.name)).toEqual(["listPublicProducts"]);
   });
 
-  it("answers without a session and sends only public product fields", async () => {
+  it("answers without a session, forwards search, and sends only public product fields", async () => {
     mocks.listPublicProducts.mockResolvedValue({
       items: [{ id: "p1", sku: "SKU-001", name: "USB-C cable", price: "8.50", stock: 6 }],
       page: 1,
       total: 1,
     });
-    calls("listPublicProducts");
+    calls("listPublicProducts", '{"search":"USB-C"}');
     says("USB-C cable is $8.50 with 6 in stock.");
 
-    expect(await askPublic("What is in stock?")).toEqual({
+    expect(await askPublic("What is the price of USB-C cable?")).toEqual({
       status: 200,
       body: { answer: "USB-C cable is $8.50 with 6 in stock." },
     });
-    expect(mocks.listPublicProducts).toHaveBeenCalledWith({ page: 1, pageSize: 20 });
+    expect(mocks.listPublicProducts).toHaveBeenCalledWith({ page: 1, pageSize: 20, q: "USB-C" });
     expect(toolResult()).toEqual({
       items: [{ sku: "SKU-001", name: "USB-C cable", price: "8.50", stock: 6 }],
       page: 1,
@@ -79,14 +79,21 @@ describe("POST /api/public/ai/chat", () => {
     },
   );
 
-  it("limits public requests per IP (10 per minute)", async () => {
+  it("limits public requests to 10 per IP and 20 total per minute without counting IP rejections", async () => {
     for (let i = 0; i < 10; i++) {
       says("Ok");
       expect((await askPublic("hi", "203.0.113.5")).status).toBe(200);
     }
+    // Rejected by IP limit: must not consume the 20/min total cap.
     expect((await askPublic("hi", "203.0.113.5")).status).toBe(429);
-    says("Other IP works");
-    expect((await askPublic("hi", "203.0.113.6")).status).toBe(200);
+    expect((await askPublic("hi", "203.0.113.5")).status).toBe(429);
+
+    for (let i = 0; i < 10; i++) {
+      says("Ok");
+      expect((await askPublic("hi", "203.0.113.6")).status).toBe(200);
+    }
+    // Total cap (20) reached: a fresh IP is now rejected too.
+    expect((await askPublic("hi", "203.0.113.7")).status).toBe(429);
   });
 
   it("validates input text", async () => {

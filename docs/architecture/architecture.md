@@ -173,7 +173,7 @@ no login.
 
 ## 5. Security notes (summary)
 
-- Every `/api/*` route except `/api/health`, `/api/public/products` and the signed webhook needs a session.
+- Every `/api/*` route except `/api/health`, `/api/public/products`, `/api/public/ai/chat` and the signed webhook needs a session.
 - Role checks on the server for every write (ADMIN vs OPERATOR), never only in the UI.
 - Zod validation on the server (MON-01); 400 / 401 / 403 / 404 / 409 with `{ error, requestId }`.
 - Events are emitted only after the database commit; the internal call to realtime uses a shared secret.

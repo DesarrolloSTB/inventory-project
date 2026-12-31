@@ -81,10 +81,12 @@ const TOOLS: ToolMap = {
 /** Public catalog toolset: active products with public fields only (no minStock, suppliers or movements). */
 export const PUBLIC_TOOLS: ToolMap = {
   listPublicProducts: tool(
-    `List active products in the public catalog, ${PAGE_SIZE} per page. Prices are in USD.`,
-    pageInput,
-    async ({ page }) => {
-      const { items, total } = await listPublicProducts({ page, pageSize: PAGE_SIZE });
+    `Search active products in the public catalog, ${PAGE_SIZE} per page. Prices are in USD.`,
+    pageInput.extend({
+      search: z.string().trim().max(200).optional().describe("Part of the product name or SKU"),
+    }),
+    async ({ page, search }) => {
+      const { items, total } = await listPublicProducts({ page, pageSize: PAGE_SIZE, q: search });
       return {
         items: items.map(({ sku, name, price, stock }) => ({ sku, name, price, stock })),
         page,
