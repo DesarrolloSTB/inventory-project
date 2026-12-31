@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/"
+ xmlns:tns="urn:inventory:exchange" xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+ xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+ targetNamespace="urn:inventory:exchange" name="ExchangeRateService">
+ <types><xsd:schema targetNamespace="urn:inventory:exchange" elementFormDefault="qualified">
+  <xsd:element name="GetExchangeRate"><xsd:complexType><xsd:sequence>
+   <xsd:element name="base" type="xsd:string"/><xsd:element name="quote" type="xsd:string"/>
+  </xsd:sequence></xsd:complexType></xsd:element>
+  <xsd:element name="GetExchangeRateResponse"><xsd:complexType><xsd:sequence>
+   <xsd:element name="rate" type="xsd:decimal"/>
+  </xsd:sequence></xsd:complexType></xsd:element>
+ </xsd:schema></types>
+ <message name="RateRequest"><part name="parameters" element="tns:GetExchangeRate"/></message>
+ <message name="RateResponse"><part name="parameters" element="tns:GetExchangeRateResponse"/></message>
+ <portType name="ExchangeRatePortType"><operation name="GetExchangeRate">
+  <input message="tns:RateRequest"/><output message="tns:RateResponse"/>
+ </operation></portType>
+ <binding name="ExchangeRateBinding" type="tns:ExchangeRatePortType">
+  <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+  <operation name="GetExchangeRate"><soap:operation soapAction="urn:inventory:exchange:GetExchangeRate"/>
+   <input><soap:body use="literal"/></input><output><soap:body use="literal"/></output>
+  </operation>
+ </binding>
+ <service name="ExchangeRateService"><port name="ExchangeRatePort" binding="tns:ExchangeRateBinding">
+  <soap:address location="http://localhost:4003/soap"/>
+ </port></service>
+</definitions>
