@@ -18,17 +18,22 @@ function writeError(error: unknown, sku?: string): unknown {
   return error;
 }
 
-export async function listProducts({ q, categoryId, lowStock, ...page }: ProductQuery) {
+function textFilter(q?: string): Prisma.ProductWhereInput {
   const text = q?.replace(/[\\%_]/g, "\\$&"); // % and _ are wildcards in SQL; here they are text
+  if (!text) return {};
+  return {
+    OR: [
+      { name: { contains: text, mode: "insensitive" } },
+      { sku: { contains: text, mode: "insensitive" } },
+    ],
+  };
+}
+
+export async function listProducts({ q, categoryId, lowStock, ...page }: ProductQuery) {
   const where: Prisma.ProductWhereInput = {
     categoryId,
     ...(lowStock && { stock: { lte: prisma.product.fields.minStock } }),
-    ...(text && {
-      OR: [
-        { name: { contains: text, mode: "insensitive" } },
-        { sku: { contains: text, mode: "insensitive" } },
-      ],
-    }),
+    ...textFilter(q),
   };
   const [items, total] = await prisma.$transaction([
     prisma.product.findMany({ where, orderBy: { sku: "asc" }, ...pageArgs(page) }),
@@ -38,8 +43,8 @@ export async function listProducts({ q, categoryId, lowStock, ...page }: Product
 }
 
 /** Active products with public fields only (ADR-0007): no supplier, no minimum stock. */
-export async function listPublicProducts(page: PageQuery) {
-  const where = { active: true };
+export async function listPublicProducts({ q, ...page }: PageQuery & { q?: string }) {
+  const where: Prisma.ProductWhereInput = { active: true, ...textFilter(q) };
   const [items, total] = await prisma.$transaction([
     prisma.product.findMany({
       where,

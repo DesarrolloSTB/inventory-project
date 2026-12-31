@@ -882,6 +882,56 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/public/ai/chat:
+    post:
+      security: []
+      summary: Answer a question about the public catalog
+      description: 'Public endpoint (no session). Uses only listPublicProducts (SKU, name, price, stock of active products) and is rate-limited to 10/min per IP and 20/min total per instance (docs/design/ai-interface.md).'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                text:
+                  type: string
+                  minLength: 1
+                  maxLength: 500
+                screen:
+                  type: string
+                  enum: [catalog]
+              required:
+              - text
+            example:
+              text: What is the price of USB-C cable?
+      responses:
+        '200':
+          description: The answer, in plain text
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  answer:
+                    type: string
+                required:
+                - answer
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          description: The public rate limit or AI provider usage limit was reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: The AI provider failed or has no key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/realtime/token:
     get:
       summary: Get a token for the realtime service

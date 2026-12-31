@@ -3,8 +3,9 @@ import { listCategories } from "@/modules/categories/server";
 import { filtersFromModel } from "./model";
 import { filtersFromRules } from "./rules";
 
-export { answerQuestion } from "./chat";
-export { toolDefinitions } from "./tools";
+export { answerPublicQuestion, answerQuestion } from "./chat";
+export { resetPublicChatAttempts, takePublicChatAttempt } from "./rate-limit";
+export { publicToolDefinitions, toolDefinitions } from "./tools";
 
 /** Text to product filters: Qwen when there is an API key, and the rules without it or if it fails. */
 export async function searchFilters(text: string): Promise<AiSearchFilters> {

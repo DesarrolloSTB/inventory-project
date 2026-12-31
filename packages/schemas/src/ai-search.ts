@@ -22,6 +22,7 @@ export const aiChatScreenSchema = z.enum([
   "categories",
   "suppliers",
   "users",
+  "catalog",
   "other",
 ]);
 
@@ -37,6 +38,7 @@ export const AI_CHAT_SCREEN_LABELS: Record<AiChatScreen, string> = {
   categories: "Categories",
   suppliers: "Suppliers",
   users: "Users",
+  catalog: "Public catalog",
   other: "Inventory",
 };
 
