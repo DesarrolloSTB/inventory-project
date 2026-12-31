@@ -81,6 +81,9 @@ What the time of the badge means:
 
 - `revalidateTag("products", "max")` marks the page as old. The first visit after a change can still
   receive the old page while the server creates the new one; the following visit gets the new one.
+- If a product changes while the page is regenerating from an earlier change, that second change might
+  not appear until the next regeneration (60 seconds and a visit, or another product change); the
+  saved data is correct.
 - If the database fails later, Next.js keeps the last good page.
 - If the build has no database (CI), the build does not fail: the page starts with "The catalog is
   not ready yet" and is filled after the first visit.
