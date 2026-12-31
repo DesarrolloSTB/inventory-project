@@ -89,7 +89,7 @@ Create **two Vercel projects** from the same GitHub repository (both with **Root
 
 For each project:
 
-1. Leave the default Framework Preset (Next.js), Install Command (`pnpm install` from the monorepo root, which runs `packages/db`'s `prisma generate` postinstall), Build Command, and Output Directory (`.next`). No `apps/web/vercel.json` is needed because Vercel's defaults handle the monorepo layout, `apps/web/next.config.ts` transpiles `@inventory/ui`, `@inventory/schemas`, and `@inventory/db` via `transpilePackages`, and `turbo.json` already passes all build environment variables.
+1. Leave the default Framework Preset (Next.js), Install Command (`pnpm install` from the monorepo root, which runs `packages/db`'s `prisma generate` postinstall), Build Command, and Output Directory (`.next`). [`apps/web/vercel.json`](../../apps/web/vercel.json) only limits automatic deployments to `test` and `main`, so `dev`, `feature/*` and `fix/*` are never deployed; Vercel's defaults handle the monorepo layout, `apps/web/next.config.ts` transpiles `@inventory/ui`, `@inventory/schemas`, and `@inventory/db` via `transpilePackages`, and `turbo.json` already passes all build environment variables.
 2. Add the environment variables listed in Section 5 **only in the Production scope** of that project, so preview deployments of other branches have no database. Use that environment's pooled `DATABASE_URL` (`-pooler`), its own `REALTIME_URL` from Step 2, and its own secrets; leave `SOAP_URL` unset.
 3. Deploy and record the assigned Vercel URL (for example `https://inventory-web-qa.vercel.app` for QA or `https://inventory-web.vercel.app` for Prod).
 
