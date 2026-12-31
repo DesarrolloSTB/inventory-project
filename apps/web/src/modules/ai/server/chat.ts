@@ -1,7 +1,7 @@
 import type { AiChatAnswer, AiChatScreen } from "@inventory/schemas";
 import { HttpError } from "@/lib/errors";
 import { askGroq, GroqError, type Message } from "./groq";
-import { runTool, toolDefinitions } from "./tools";
+import { PUBLIC_TOOLS, publicToolDefinitions, runTool, toolDefinitions, type ToolMap } from "./tools";
 
 /** Requests to the model per question. In the last one it cannot ask for more data. */
 const MAX_REQUESTS = 3;
@@ -16,6 +16,7 @@ const SCREEN_CONTEXT: Record<AiChatScreen, string> = {
   categories: "Categories: product categories and their product counts.",
   suppliers: "Suppliers: inventory supplier names.",
   users: "Users: account management. The assistant cannot read user or account data.",
+  catalog: "Public catalog: active products with SKU, name, price in USD, and current stock.",
   other: "Inventory: general inventory information.",
 };
 
@@ -31,11 +32,15 @@ const RULES =
   "Answer in the language of the user, in short plain text without Markdown. " +
   "Write the names of products, categories and suppliers exactly as they are in the data, never translated.";
 
-async function ask(messages: Message[], canUseTools: boolean) {
+const PUBLIC_RULE =
+  "You are on the public catalog. Only answer about active catalog products using the tool; " +
+  "you cannot see suppliers, categories, movements, minimum stock, or total inventory value.";
+
+async function ask(messages: Message[], tools: ReturnType<typeof Array.from> | unknown[], canUseTools: boolean) {
   try {
     return await askGroq(messages, {
       max_completion_tokens: 400, // the free plan allows 1000 per minute
-      tools: toolDefinitions,
+      tools: tools as typeof toolDefinitions,
       tool_choice: canUseTools ? "auto" : "none",
     });
   } catch (error) {
@@ -47,25 +52,44 @@ async function ask(messages: Message[], canUseTools: boolean) {
   }
 }
 
-/** Answers one question about the inventory. It does not remember the previous ones. */
-export async function answerQuestion(text: string, screen: AiChatScreen = "other"): Promise<AiChatAnswer> {
+async function runChat(
+  systemPrompt: string,
+  text: string,
+  definitions: typeof toolDefinitions,
+  tools?: ToolMap,
+): Promise<AiChatAnswer> {
   if (!process.env.GROQ_API_KEY) throw new HttpError(503, "The assistant needs GROQ_API_KEY");
   const messages: Message[] = [
-    { role: "system", content: `${RULES}\nCurrent screen: ${SCREEN_CONTEXT[screen]}` },
+    { role: "system", content: systemPrompt },
     { role: "user", content: text },
   ];
 
   for (let request = 1; request <= MAX_REQUESTS; request++) {
-    const { content, tool_calls: calls } = await ask(messages, request < MAX_REQUESTS);
+    const { content, tool_calls: calls } = await ask(messages, definitions, request < MAX_REQUESTS);
     if (!calls?.length) {
       if (content?.trim()) return { answer: content.trim() };
       break;
     }
     messages.push({ role: "assistant", content, tool_calls: calls });
     for (const call of calls) {
-      const result = await runTool(call.function.name, call.function.arguments);
+      const result = await runTool(call.function.name, call.function.arguments, tools);
       messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result) });
     }
   }
   throw new HttpError(503, "The assistant could not answer. Try another question.");
+}
+
+/** Answers one question about the inventory. It does not remember the previous ones. */
+export async function answerQuestion(text: string, screen: AiChatScreen = "other"): Promise<AiChatAnswer> {
+  return runChat(`${RULES}\nCurrent screen: ${SCREEN_CONTEXT[screen]}`, text, toolDefinitions);
+}
+
+/** Public catalog assistant: only queries active catalog products (SKU, name, price, stock). */
+export async function answerPublicQuestion(text: string): Promise<AiChatAnswer> {
+  return runChat(
+    `${RULES} ${PUBLIC_RULE}\nCurrent screen: ${SCREEN_CONTEXT.catalog}`,
+    text,
+    publicToolDefinitions,
+    PUBLIC_TOOLS,
+  );
 }

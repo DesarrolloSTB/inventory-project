@@ -64,6 +64,7 @@ come from the server-side read-only tools.
 The permissions do not depend on the prompt: there is no tool that writes, reads users or runs SQL, so the model cannot do it even if someone convinces it.
 
 - These fields go to Groq: SKU, name, price, stock, minimum stock and state of products; names of categories and suppliers; product, type, quantity and date of movements; totals of the dashboard. Contact data of suppliers, users and the reasons of movements never go.
+- On the public catalog (`/catalog` and `/catalog-static`), the widget calls `POST /api/public/ai/chat` without requiring a session, uses only `listPublicProducts` (`sku`, `name`, `price`, `stock` of active products — never suppliers, categories, movements, `minStock` or totals), and is rate-limited to 10 requests per minute per IP.
 - Each question is independent, and nothing is saved.
 - The model can make mistakes. The lists of the app are the reference.
 - The free plan of Groq has limits per minute and in the number of requests. Over them, the assistant answers 429. The search and the assistant share the limits.

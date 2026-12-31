@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { usePathname } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { BotIcon, LoaderCircleIcon, SendIcon, XIcon } from "lucide-react";
 import type { AiChatAnswer, AiChatInput, AiChatScreen } from "@inventory/schemas";
@@ -27,6 +28,7 @@ const SCREEN_SUGGESTIONS: Record<AiChatScreen, string[]> = {
   categories: ["Which categories have the most products?", "Which products are low on stock?"],
   suppliers: ["List the suppliers", "Which products are low on stock?"],
   users: ["What inventory information can you help me with?"],
+  catalog: ["Which products are in stock?", "What is the price of USB-C cable?"],
   other: ["Which products are low on stock?", "Summarize the inventory"],
 };
 
@@ -40,14 +42,15 @@ function screenFromPathname(pathname: string): AiChatScreen {
   if (pathname === "/categories") return "categories";
   if (pathname === "/suppliers") return "suppliers";
   if (pathname === "/users") return "users";
+  if (pathname === "/catalog" || pathname === "/catalog-static") return "catalog";
   return "other";
 }
 
-function useAiConversation() {
+function useAiConversation(endpoint: string) {
   const [text, setText] = useState("");
   const [exchanges, setExchanges] = useState<Exchange[]>([]);
   const ask = useMutation({
-    mutationFn: (input: AskInput) => sendJson<AiChatAnswer>("/api/ai/chat", input),
+    mutationFn: (input: AskInput) => sendJson<AiChatAnswer>(endpoint, input),
     onSuccess: ({ answer }, { text: question, screen }) => {
       setExchanges((previous) => [...previous, { question, answer, screen }]);
       setText("");
@@ -73,10 +76,12 @@ type Conversation = ReturnType<typeof useAiConversation>;
 function ConversationBody({
   conversation,
   screen,
+  mode,
   inputRef,
 }: {
   conversation: Conversation;
   screen: AiChatScreen;
+  mode: "private" | "public";
   inputRef: React.RefObject<HTMLInputElement | null>;
 }) {
   const endOfMessagesRef = useRef<HTMLDivElement>(null);
@@ -102,7 +107,11 @@ function ConversationBody({
           <div className="space-y-3">
             <div className="flex gap-2 rounded-lg bg-muted p-3 text-sm">
               <BotIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-              <p>Ask me about this screen or your inventory. I can only read data.</p>
+              <p>
+                {mode === "public"
+                  ? "Ask me about products in the public catalog. I can only read public product data."
+                  : "Ask me about this screen or your inventory. I can only read data."}
+              </p>
             </div>
             <div className="flex flex-wrap gap-2" aria-label="Suggested questions">
               {SCREEN_SUGGESTIONS[screen].map((suggestion) => (
@@ -172,10 +181,20 @@ function ConversationBody({
   );
 }
 
-export function AssistantWidget({ pathname }: { pathname: string }) {
+export function AssistantWidget({
+  pathname,
+  endpoint = "/api/ai/chat",
+  mode = "private",
+}: {
+  pathname?: string;
+  endpoint?: string;
+  mode?: "private" | "public";
+}) {
   const [isOpen, setIsOpen] = useState(false);
-  const screen = screenFromPathname(pathname);
-  const conversation = useAiConversation();
+  const routePathname = usePathname();
+  const currentPathname = pathname ?? routePathname;
+  const screen = mode === "public" ? "catalog" : screenFromPathname(currentPathname);
+  const conversation = useAiConversation(endpoint);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const wasOpenRef = useRef(false);
@@ -185,6 +204,10 @@ export function AssistantWidget({ pathname }: { pathname: string }) {
     else if (wasOpenRef.current) launcherRef.current?.focus();
     wasOpenRef.current = isOpen;
   }, [isOpen]);
+
+  if (mode === "public" && currentPathname !== "/catalog" && currentPathname !== "/catalog-static") {
+    return null;
+  }
 
   return (
     <>
@@ -221,7 +244,7 @@ export function AssistantWidget({ pathname }: { pathname: string }) {
               <XIcon className="size-4" aria-hidden="true" />
             </button>
           </header>
-          <ConversationBody conversation={conversation} screen={screen} inputRef={inputRef} />
+          <ConversationBody conversation={conversation} screen={screen} mode={mode} inputRef={inputRef} />
         </section>
       )}
 
